@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Tool search lite",
+    "description": "Searches the Agent's own tool catalog by keyword and shows names, parameters and descriptions. Replacement for dsh-tool-search, which DSH 0.3 can no longer load.",
+    "detail": "docs/DETAIL.md"
+  }
+}

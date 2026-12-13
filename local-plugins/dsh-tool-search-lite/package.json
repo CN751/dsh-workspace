@@ -1,0 +1,45 @@
+{
+  "name": "dsh-tool-search-lite",
+  "version": "0.1.1",
+  "private": true,
+  "description": "Search the agent's own tool catalog by keyword and get names, descriptions and parameter hints.",
+  "type": "module",
+  "main": "./index.js",
+  "exports": {
+    ".": "./index.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "lib",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "docs",
+    "icon.svg",
+    "README.md"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "engines": {
+    "node": ">=20",
+    "dsh": ">=0.3.0-0 <0.4.0-0"
+  },
+  "scripts": {
+    "check": "node --check index.js && node --check lib/core.js && node --check scripts/verify-plugin.mjs",
+    "test": "node --test",
+    "verify": "node scripts/verify-plugin.mjs"
+  },
+  "peerDependencies": {
+    "@deepseek-ai/dsh-tools": ">=0.3.0-0 <0.4.0-0"
+  },
+  "peerDependenciesMeta": {
+    "@deepseek-ai/dsh-tools": {
+      "optional": true
+    }
+  },
+  "license": "MIT"
+}

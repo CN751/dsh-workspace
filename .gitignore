@@ -1,0 +1,10 @@
+# Large, unrelated PUBG/BattlEye evidence (~26 MiB) stays out of git history.
+# Keep the directory's README so the archive remains documented.
+archive/pubg/*
+!archive/pubg/README.md
+
+# OS noise
+Thumbs.db
+desktop.ini
+
+*.log

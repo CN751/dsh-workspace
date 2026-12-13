@@ -1,0 +1,4 @@
+- insert:
+    - id: dsh-tool-search-lite
+      name: dsh-tool-search-lite
+      config: {}
