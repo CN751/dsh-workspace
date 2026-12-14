@@ -3,231 +3,276 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>方法与复现 · quant-lab</title>
-<style>:root{
-  --ink:#0b1220;--body:#3b4759;--mut:#6b7789;--line:#e3e8f0;--bg:#f5f7fb;--card:#fff;
-  --acc:#2f5bea;--acc-d:#1e3fae;--teal:#0e9f8a;--amber:#c48a16;--red:#d64545;--green:#158f6b;
-}
+<title>数据与方法 · quant-lab</title>
+<meta name="description" content="quant-lab 的数据来源、数据文件、股票池、因子定义、样本外设计、模型与调参、名词速查、限制、勘误与复现命令。">
+<style>:root{--ink:#14181f;--body:#2c3440;--mut:#6b7480;--line:#e3e6ea;--soft:#f6f7f9;--acc:#1f4e8c;--red:#c0392b;--grn:#1e8449}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",sans-serif;color:var(--ink);background:var(--bg);line-height:1.65;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
-a{color:inherit}
-img{max-width:100%}
-.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
-.wrap.narrow{max-width:900px}
-/* ---------------- header ---------------- */
-header.site{position:sticky;top:0;z-index:50;backdrop-filter:saturate(160%) blur(12px);-webkit-backdrop-filter:saturate(160%) blur(12px);background:rgba(245,247,251,.84);border-bottom:1px solid rgba(226,232,240,.9)}
-.nav{display:flex;align-items:center;gap:22px;min-height:62px}
-.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:750;letter-spacing:-.01em;font-size:16px;white-space:nowrap}
-.brand .mark{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,#2f5bea,#0e9f8a);display:grid;place-items:center;color:#fff;font-size:12px;font-weight:800;letter-spacing:.02em}
-.brand small{font-weight:500;color:var(--mut);font-size:12.5px;margin-left:2px}
-.nav .links{display:flex;gap:2px;margin-left:auto;align-items:center}
-.nav .links a{padding:8px 13px;border-radius:999px;text-decoration:none;color:#475569;font-size:13.5px;font-weight:550;white-space:nowrap}
-.nav .links a:hover{background:#e9eefb;color:var(--acc-d)}
-.nav .links a.go{background:#0f172a;color:#fff;margin-left:8px;padding:8px 15px}
-.nav .links a.go:hover{background:var(--acc)}
-@media(max-width:780px){
-  .nav{flex-wrap:wrap;padding:10px 0 8px;gap:6px;min-height:0}
-  .nav .links{margin-left:0;width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
-  .nav .links a.go{margin-left:0}
-}
-/* ---------------- hero ---------------- */
-.hero{position:relative;overflow:hidden;padding:58px 0 30px}
-.hero:before{content:"";position:absolute;top:-300px;right:-160px;width:760px;height:760px;border-radius:50%;background:radial-gradient(closest-side,rgba(47,91,234,.15),rgba(14,159,138,.06) 55%,transparent 72%);pointer-events:none}
-.hero .grid{display:grid;grid-template-columns:1.02fr .98fr;gap:46px;align-items:center;position:relative}
-.eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:11.5px;font-weight:700;letter-spacing:.13em;color:var(--acc-d);text-transform:uppercase;background:#e8eefc;border:1px solid #d3e0fb;padding:6px 12px;border-radius:999px}
-.eyebrow i{width:6px;height:6px;border-radius:50%;background:var(--teal);display:inline-block}
-h1{font-size:clamp(33px,4.4vw,52px);line-height:1.15;letter-spacing:-.022em;margin:18px 0 16px;font-weight:800}
-h1 em{font-style:normal;background:linear-gradient(100deg,#2f5bea 0%,#0e9f8a 78%);-webkit-background-clip:text;background-clip:text;color:transparent}
-.lede{font-size:16.5px;color:#475569;max-width:560px;margin:0 0 26px}
-.lede b{color:var(--ink);font-weight:650}
-.cta{display:flex;gap:11px;flex-wrap:wrap;margin-bottom:24px}
-.btn{display:inline-flex;align-items:center;gap:8px;padding:12px 20px;border-radius:12px;text-decoration:none;font-weight:650;font-size:14px;transition:transform .15s,background .15s,border-color .15s,box-shadow .15s;border:1px solid transparent;cursor:pointer}
-.btn.p{background:#0f172a;color:#fff;box-shadow:0 10px 26px -10px rgba(15,23,42,.45)}
-.btn.p:hover{background:var(--acc);transform:translateY(-1px)}
-.btn.s{background:#fff;color:#0f172a;border-color:#d8e0ec}
-.btn.s:hover{border-color:var(--acc);color:var(--acc-d)}
-.btn.amber{background:#ffd166;color:#1a2233}
-.btn.amber:hover{background:#ffe08f;transform:translateY(-1px)}
-.btn.ghost{color:#dbe5f5;border-color:#2b3a57;background:rgba(255,255,255,.03)}
-.btn.ghost:hover{border-color:#5b7bd8;color:#fff}
-.facts{display:flex;gap:20px;flex-wrap:wrap;font-size:12.5px;color:var(--mut)}
-.facts span b{color:var(--ink);font-weight:700}
-.shot{position:relative;border-radius:18px;overflow:hidden;box-shadow:0 34px 64px -30px rgba(15,23,42,.55),0 0 0 1px rgba(15,23,42,.1);background:#0b1220}
-.shot img{display:block;width:100%;height:auto}
-.shot .cap{position:absolute;left:14px;bottom:14px;background:rgba(11,18,32,.84);color:#e2e8f0;font-size:11.5px;padding:6px 11px;border-radius:999px;backdrop-filter:blur(6px)}
-@media(max-width:920px){.hero .grid{grid-template-columns:1fr;gap:30px}.hero{padding-top:40px}}
-/* ---------------- stats strip ---------------- */
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:38px}
-.stat{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 20px 16px}
-.stat .v{font-size:28px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.2}
-.stat .v small{font-size:13.5px;font-weight:600;color:var(--mut);margin-left:2px}
-.stat .k{font-size:12.5px;color:var(--mut);margin-top:3px}
-@media(max-width:760px){.stats{grid-template-columns:repeat(2,1fr)}}
-/* ---------------- sections ---------------- */
-section{padding:54px 0 6px}
-.sec-head{max-width:760px;margin-bottom:24px}
-.sec-head .tag{font-size:11.5px;font-weight:700;letter-spacing:.14em;color:var(--teal);text-transform:uppercase}
-.sec-head h2{font-size:clamp(23px,3vw,32px);letter-spacing:-.02em;line-height:1.25;margin:7px 0 9px;font-weight:800}
-.sec-head p{color:#5b6879;margin:0;font-size:15px}
-/* ---------------- feature (story) ---------------- */
-.feature{display:grid;grid-template-columns:1.22fr .78fr;border-radius:22px;overflow:hidden;background:#0b1220;color:#e6edf9;box-shadow:0 34px 70px -38px rgba(15,23,42,.65)}
-.feature .img{position:relative;background:#0b1220;min-height:300px}
-.feature .img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:left top;display:block}
-.feature .img .badge{position:absolute;left:16px;top:16px;background:rgba(255,209,102,.95);color:#1a2233;font-size:11.5px;font-weight:750;padding:5px 11px;border-radius:999px;letter-spacing:.02em}
-.feature .txt{padding:34px 32px 32px;background:linear-gradient(180deg,#0f172a,#0b1220)}
-.feature .kick{font-size:11.5px;font-weight:700;letter-spacing:.14em;color:#ffd166;text-transform:uppercase}
-.feature h3{font-size:24px;line-height:1.3;letter-spacing:-.015em;margin:8px 0 10px;font-weight:750;color:#f3f6fc}
-.feature p.sub{color:#a9b8d0;font-size:14px;margin:0 0 18px}
-.feature ul{list-style:none;padding:0;margin:0 0 22px}
-.feature li{padding-left:18px;position:relative;margin-bottom:10px;color:#c3cfe3;font-size:13.5px;line-height:1.6}
-.feature li b{color:#fff;font-weight:650}
-.feature li:before{content:"";position:absolute;left:0;top:9px;width:6px;height:6px;border-radius:50%;background:#ffd166}
-@media(max-width:920px){.feature{grid-template-columns:1fr}.feature .img{min-height:0;aspect-ratio:16/10}}
-/* ---------------- report cards ---------------- */
-.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
-.card{position:relative;background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column;transition:transform .18s,box-shadow .18s,border-color .18s}
-.card:hover{transform:translateY(-3px);box-shadow:0 22px 46px -26px rgba(15,23,42,.38);border-color:#cfd9ea}
-.card .thumb{aspect-ratio:1000/470;background:#0b1220;overflow:hidden;border-bottom:1px solid var(--line)}
-.card .thumb img{width:100%;height:100%;object-fit:cover;display:block}
-.card .body{padding:17px 20px 19px;display:flex;flex-direction:column;flex:1}
-.card .kicker{font-size:11px;font-weight:700;letter-spacing:.1em;color:var(--acc);text-transform:uppercase}
-.card h3{font-size:17.5px;margin:5px 0 7px;letter-spacing:-.01em;line-height:1.35;font-weight:750}
-.card p{font-size:13.5px;color:#5b6879;margin:0 0 13px;line-height:1.62}
-.card .chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:15px}
-.chip{font-size:11.5px;font-weight:600;padding:4px 8px;border-radius:8px;background:#f1f5fb;color:#334155;border:1px solid #e3eaf5;font-variant-numeric:tabular-nums;line-height:1.45}
-.card .go{margin-top:auto;font-size:13.5px;font-weight:700;color:var(--acc-d);display:inline-flex;align-items:center;gap:6px}
-.card a.stretch{position:absolute;inset:0;font-size:0;color:transparent;text-decoration:none}
-@media(max-width:1000px){.cards{grid-template-columns:repeat(2,1fr)}}
-@media(max-width:640px){.cards{grid-template-columns:1fr}}
-/* ---------------- limits / cta band ---------------- */
-.limits{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
-.limit{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px 22px;display:flex;gap:14px}
-.limit .ic{flex:0 0 34px;width:34px;height:34px;border-radius:10px;background:#eef3fe;color:var(--acc-d);display:grid;place-items:center;font-weight:800;font-size:13px}
-.limit h4{margin:0 0 4px;font-size:15px;font-weight:700;letter-spacing:-.005em}
-.limit p{margin:0;font-size:13.5px;color:#5b6879;line-height:1.62}
-@media(max-width:760px){.limits{grid-template-columns:1fr}}
-.band{margin-top:30px;border-radius:20px;background:linear-gradient(120deg,#0f172a,#1b2c55 60%,#0e3a4d);color:#e6edf9;padding:34px 36px;display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap}
-.band h3{margin:0 0 6px;font-size:21px;letter-spacing:-.01em;font-weight:750}
-.band p{margin:0;color:#b7c4da;font-size:14px;max-width:620px}
-/* ---------------- footer ---------------- */
-footer.foot{margin-top:60px;border-top:1px solid var(--line);padding:26px 0 42px;color:var(--mut);font-size:12.5px}
-footer.foot .row{display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap}
-footer.foot a{color:#475569;text-decoration:none}
-footer.foot a:hover{color:var(--acc-d)}
-footer.foot .fine{margin-top:10px;color:#8a95a6;max-width:860px;line-height:1.7}
-/* ---------------- doc (methods) ---------------- */
-.doc-head{padding:46px 0 8px}
-.doc-head h1{font-size:clamp(30px,4vw,42px);margin:12px 0 12px}
-.doc-head p{color:#5b6879;font-size:16px;max-width:700px;margin:0}
-.doc{background:#fff;border:1px solid var(--line);border-radius:20px;padding:10px 46px 26px;margin-top:26px}
-.doc h2{font-size:21px;letter-spacing:-.01em;margin:36px 0 10px;padding-top:8px;font-weight:750}
-.doc h3{font-size:15.5px;margin:22px 0 6px;font-weight:700}
-.doc p,.doc li{font-size:14.5px;color:#3f4c5e;line-height:1.8}
-.doc ul{padding-left:20px}
-.doc li{margin-bottom:6px}
-.doc code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px;background:#f1f5fb;border:1px solid #e3eaf5;border-radius:6px;padding:1px 6px;color:#1e3fae}
-.doc pre{background:#0f172a;color:#dbe5f5;border-radius:12px;padding:16px 18px;overflow:auto;font-size:12.5px;line-height:1.7}
-.doc pre code{background:none;border:0;color:inherit;padding:0;font-size:12.5px}
-.doc table{width:100%;border-collapse:collapse;margin:14px 0 6px;font-size:13.5px}
-.doc th,.doc td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
-.doc th{font-size:12px;color:var(--mut);font-weight:700;letter-spacing:.04em;text-transform:uppercase;background:#f8fafd}
-.doc .note{background:#fff8e6;border:1px solid #f3e2b8;color:#6b5218;border-radius:12px;padding:14px 18px;font-size:13.5px;margin:18px 0}
-.doc a{color:var(--acc-d);font-weight:600}
-.toc{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
-.toc a{font-size:12.5px;text-decoration:none;background:#f1f5fb;border:1px solid #e3eaf5;border-radius:999px;padding:5px 12px;color:#334155;font-weight:550}
-.toc a:hover{border-color:var(--acc);color:var(--acc-d)}
-@media(max-width:640px){.doc{padding:6px 22px 20px}.doc table{font-size:12.5px}.doc th,.doc td{padding:8px 8px}}
-.kv{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:16px 0 6px}
-.kv div{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:#fbfcfe}
-.kv b{display:block;font-size:18px;font-weight:750;letter-spacing:-.01em}
-.kv span{font-size:12.5px;color:var(--mut)}
-@media(max-width:640px){.kv{grid-template-columns:1fr}}
+body{margin:0;background:#fff;color:var(--body);font:16px/1.78 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--acc);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:800px;margin:0 auto;padding:0 22px}
+.wrap.wide{max-width:1040px}
+header.top{border-bottom:1px solid var(--line)}
+header.top .bar{display:flex;align-items:baseline;justify-content:space-between;gap:14px;padding:16px 0;flex-wrap:wrap}
+header.top .name{font-weight:700;color:var(--ink);font-size:15px;letter-spacing:.01em;text-decoration:none;white-space:nowrap}
+header.top .name span{color:var(--mut);font-weight:400;margin-left:8px;font-size:13px}
+header.top nav{display:flex;gap:18px;flex-wrap:wrap}
+header.top nav a{color:var(--body);font-size:13.5px}
+header.top nav a:hover{color:var(--acc)}
+header.top nav a.here{color:var(--ink);font-weight:600}
+.title{padding:46px 0 10px}
+.kicker{font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--mut);font-weight:600}
+h1{font-size:clamp(27px,3.4vw,34px);line-height:1.24;letter-spacing:-.015em;color:var(--ink);margin:10px 0 14px;font-weight:700}
+.dek{font-size:17.5px;line-height:1.72;color:#39434f;margin:0 0 10px}
+.meta{font-size:12.5px;color:var(--mut);display:flex;gap:6px 18px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:13px;margin-top:22px}
+h2{font-size:22px;color:var(--ink);letter-spacing:-.01em;margin:50px 0 8px;font-weight:700;line-height:1.35}
+h2 .no{color:var(--mut);font-weight:500;margin-right:8px;font-variant-numeric:tabular-nums}
+h3{font-size:17px;color:var(--ink);margin:30px 0 4px;font-weight:650;line-height:1.45}
+h4{font-size:14px;color:var(--ink);margin:22px 0 4px;font-weight:650}
+p{margin:8px 0 13px}
+ul,ol{padding-left:22px;margin:8px 0 14px}
+li{margin-bottom:6px}
+strong{color:var(--ink);font-weight:650}
+.small{font-size:13px;color:var(--mut)}
+.lead{font-size:17px}
+hr{border:0;border-top:1px solid var(--line);margin:40px 0}
+.toc{margin:24px 0 0;padding:14px 20px 15px;background:var(--soft);border-radius:6px;font-size:14px}
+.toc b{font-size:11.5px;letter-spacing:.13em;color:var(--mut);text-transform:uppercase;display:block;margin-bottom:4px}
+.toc ol{margin:0;padding-left:20px;columns:2;column-gap:36px}
+.toc li{margin-bottom:2px}
+@media(max-width:620px){.toc ol{columns:1}}
+.key{background:var(--soft);border-left:3px solid var(--acc);padding:16px 22px;margin:22px 0 6px;border-radius:0 6px 6px 0;font-size:16.5px}
+.key p{margin:0}
+.tablewrap{overflow-x:auto;margin:12px 0 4px}
+table{border-collapse:collapse;width:100%;font-size:13px;line-height:1.55;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:600;color:var(--ink);border-bottom:1.5px solid var(--ink);padding:8px 9px 6px;white-space:nowrap}
+td{border-bottom:1px solid var(--line);padding:8px 9px;vertical-align:top}
+td.num,th.num{text-align:right;white-space:nowrap}
+td.nowrap{white-space:nowrap}
+tbody tr:hover{background:#fafbfc}
+.tnote{font-size:12.5px;color:var(--mut);margin:6px 0 16px}
+.faq dt{font-weight:650;color:var(--ink);margin-top:18px}
+.faq dd{margin:4px 0 0}
+ol.reports li{margin-bottom:9px}
+ol.reports .d{color:var(--mut);font-size:13px}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px;background:var(--soft);padding:1px 5px;border-radius:4px;color:#1c3f73}
+pre{background:var(--soft);border:1px solid var(--line);border-radius:6px;padding:13px 16px;overflow:auto;font-size:12.5px;line-height:1.75;margin:12px 0 6px}
+pre code{background:none;padding:0;color:var(--ink)}
+footer{border-top:1px solid var(--line);margin-top:56px;padding:20px 0 44px;font-size:12.5px;color:var(--mut)}
+footer .row{display:flex;justify-content:space-between;gap:10px 18px;flex-wrap:wrap}
+footer p{margin:8px 0 0;max-width:820px;line-height:1.75}
+@media(max-width:640px){.title{padding-top:34px}h2{margin-top:40px}
+  header.top .bar{gap:8px 0}
+  header.top .name span{display:none}
+  header.top nav{gap:6px 14px;font-size:12.5px}}
+@media(min-width:1000px){.tablewrap{margin-left:-110px;margin-right:-110px}}
+@media(min-width:1200px){.tablewrap{margin-left:-180px;margin-right:-180px}}
+@media(min-width:1280px){.tablewrap{margin-left:-210px;margin-right:-210px}}
 </style>
 </head>
 <body>
-<header class="site">
-  <div class="wrap nav">
-    <a class="brand" href="index.html"><span class="mark">ql</span>quant-lab <small>A 股量化实验</small></a>
-    <nav class="links">
-      <a href="index.html#story">数据动画</a>
-      <a href="index.html#reports">研究报告</a>
-      <a href="methods.html">方法与复现</a>
-      <a class="go" href="data_story.html">▶ 打开动画</a>
+<header class="top">
+  <div class="wrap wide bar">
+    <a class="name" href="index.html">quant-lab<span>A 股量化实验</span></a>
+    <nav>
+      <a href="index.html">首页</a>
+      <a class="here" href="methods.html">数据与方法</a>
+      <a href="data_story.html">数据动画</a>
+      <a href="index.html#reports">报告索引</a>
     </nav>
   </div>
 </header>
 
-<div class="wrap narrow">
-  <div class="doc-head">
-    <span class="eyebrow"><i></i>METHODS &amp; LIMITS</span>
-    <h1>方法与边界</h1>
-    <p>这一页回答三件事：数据从哪来、每个数字怎么算、哪些东西这套实验还证明不了。读完再回头看任何一张图，会更有底。</p>
+<main>
+<div class="wrap">
+  <div class="title">
+    <div class="kicker">Methods &amp; Data</div>
+    <h1>数据与方法</h1>
+    <p class="dek">这一页交代：数据从哪来、股票池怎么选、因子怎么算、样本外怎么划、模型怎么调、名词指什么、哪些地方不可靠，以及怎么在本地重跑一遍。</p>
     <div class="toc">
-      <a href="#data">数据从哪来</a><a href="#oos">样本外怎么划</a><a href="#terms">名词速查</a>
-      <a href="#limits">五条限制</a><a href="#errata">已知勘误</a><a href="#repro">本地复现</a>
+      <b>本页目录</b>
+      <ol>
+        <li><a href="#data">数据从哪来</a></li>
+        <li><a href="#files">数据文件与产物</a></li>
+        <li><a href="#universe">股票池与行业</a></li>
+        <li><a href="#factors">因子定义与中性化</a></li>
+        <li><a href="#design">样本外设计与成本口径</a></li>
+        <li><a href="#models">模型与调参</a></li>
+        <li><a href="#terms">名词速查</a></li>
+        <li><a href="#limits">限制</a></li>
+        <li><a href="#errata">已知勘误</a></li>
+        <li><a href="#repro">复现与产物</a></li>
+      </ol>
     </div>
   </div>
 
-  <article class="doc">
-    <h2 id="data">1 · 数据从哪来</h2>
-    <table>
-      <thead><tr><th>用途</th><th>来源</th><th>口径与范围</th></tr></thead>
-      <tbody>
-        <tr><td>指数与基金（第一版）</td><td>东方财富公开行情接口</td><td>沪深300 / 上证指数 / 中证500 / 创业板 / 300ETF，前复权日线；基金 110022 日频净值。2015-01 起。</td></tr>
-        <tr><td>初版截面（260 只）</td><td>新浪财经市值榜 + 日线</td><td>价格<strong>未复权</strong>，2017-10 起；7 因子，样本外 2021-02 至 2026-11（70 个月）。</td></tr>
-        <tr><td>xs2 / xs3 / 数据动画（800 只）</td><td>新浪市值榜 + 雪球前复权日线 + 雪球 F10 行业</td><td>2026-12 时点总市值前 800；日线 2018-01 起，部分 2020 年后上市次新股历史为空；行业少于 5 只的并入「其他」。14 个因子。</td></tr>
-        <tr><td>实时面板（独立小服务）</td><td>新浪实时行情</td><td>仅盘中展示：260 只旧因子池、每 5 秒刷新行情、每 45 秒按最新价重算得分；不参与任何回测，也不在本静态站内。</td></tr>
-      </tbody>
-    </table>
-    <div class="note">抓取时东财 / 腾讯 / baostock 等接口先后出现限流或挂起，xs2 之后的 800 只日线改用可稳定获取的雪球前复权接口；不同数据源的复权方式与行业分类不同，跨报告比较数字时请注意口径。</div>
+  <h2 id="data"><span class="no">01</span>数据从哪来</h2>
+  <div class="tablewrap">
+  <table>
+    <thead><tr><th>用途</th><th>来源</th><th>范围与口径</th></tr></thead>
+    <tbody>
+      <tr><td class="nowrap">指数与基金（第一版）</td><td>东方财富公开行情接口</td><td>沪深300、上证指数、中证500、创业板指、300ETF、基金 110022；前复权日线 / 日频净值；2015-01-06 至 2026-12-14（2902 个交易日）。</td></tr>
+      <tr><td class="nowrap">ETF 轮动原型</td><td>新浪财经 ETF 日线</td><td>沪深300ETF、中证500ETF、创业板ETF、黄金ETF、国债ETF；未复权；2019-02 起共 81 个月。纳指ETF 因 QDII 溢价与未复权瑕疵未纳入。</td></tr>
+      <tr><td class="nowrap">初版截面（260 只）</td><td>新浪市值榜 + 新浪日线</td><td><strong>未复权</strong>；2017-10-31 至 2026-12-11（2214 个交易日）；7 因子；样本外 2021-02 至 2026-11（70 个月）。</td></tr>
+      <tr><td class="nowrap">xs2 / xs3 / 数据动画（800 只）</td><td>新浪市值榜 + 雪球前复权日线 + 雪球 F10 行业</td><td>2026-12 时点总市值前 800；2018-01 起的月度截面（107 个月）；14 个因子；样本外 95 个月。44 只 2020 年后上市的次新股早期历史为空（不足 500 行）。</td></tr>
+      <tr><td class="nowrap">交易摩擦回测</td><td>同 xs2 数据 + ETF 日线</td><td>复用 <code>data/full_prices.csv</code> 与 <code>data/xs2_cache.pkl</code>，94 个月（2019-03 至 2026-12）逐笔模拟。</td></tr>
+      <tr><td class="nowrap">实时面板（独立小服务）</td><td>新浪实时行情</td><td>仅盘中展示：260 只旧因子池、每 5 秒刷新行情、每 45 秒按最新价重算得分；不参与回测，也不在本静态站内。</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="tnote">抓取时东财 / 腾讯 / baostock 等接口先后出现限流或挂起，xs2 之后的 800 只日线改用可稳定获取的雪球前复权接口。不同数据源的复权方式、行业分类与时间范围不同，跨报告比较数字前请先看口径。</p>
 
-    <h2 id="oos">2 · 样本外怎么划</h2>
-    <p>所有结论都以「样本外」为准：</p>
-    <ul>
-      <li><b>第一版波动率实验</b>：GARCH 参数只用 2019-12-31 之前的数据估计后冻结；2020-01-01 起为样本外。Ridge 每 20 个交易日滚动重训，每个训练样本的目标期收益必须已知。</li>
-      <li><b>xs2</b>：因子面板从 2018-01 起，前 12 个可用截面月做训练，之后月度扩张窗口重训；样本外 2019-01 至 2026-11（95 个月）。</li>
-      <li><b>xs3 与数据动画</b>：同一份 107 个月面板；暖场 12 个月后，每月只用之前已知的数据重训。调参使用「净化时间序列 CV」：每 12 个月用训练窗口内最近 3 折（每折 12 个月）挑参数，训练集截止到验证块开始前 2 个月，留出 1 个月间隔，避免训练目标与验证收益重叠。</li>
-    </ul>
-    <h3>成本口径</h3>
-    <p>xs2 / xs3 / 数据动画的净值用 <b>10bp / 边 × 换手</b>（买入与卖出各按成交额计 10bp，换手为相邻两期持仓权重差的绝对值之和）。目标五又做了逐笔仓位级模拟：100 股整手、T+1 开盘价成交、佣金万 2.5（最低 5 元/笔）、印花税（卖出，2023-08-28 前 0.1%、之后 0.05%）、过户费、单边 5bp 滑点、平方根冲击、涨跌停与停牌约束、现金无息。</p>
+  <h2 id="files"><span class="no">02</span>数据文件与产物</h2>
+  <div class="tablewrap">
+  <table>
+    <thead><tr><th>路径（quant-lab/ 下）</th><th>内容</th><th>生成方式</th></tr></thead>
+    <tbody>
+      <tr><td class="nowrap"><code>data/full_prices.csv</code></td><td>日线长表：<code>date, code, open, high, low, close, volume</code>（雪球前复权）</td><td><code>src/fetch_full.py</code>（增量断点续抓）</td></tr>
+      <tr><td class="nowrap"><code>data/full_universe.csv</code></td><td>股票池：<code>code, name, mktcap, symbol</code>（2026-12 时点市值前 800）</td><td><code>src/fetch_full.py</code>（新浪市值榜）</td></tr>
+      <tr><td class="nowrap"><code>data/xq_industries.csv</code></td><td>行业映射：<code>code, industry</code></td><td><code>src/fetch_full.py</code>（雪球 F10）</td></tr>
+      <tr><td class="nowrap"><code>data/xs2_cache.pkl</code></td><td>107 个月中性化因子面板 + 次月收益目标（约 6 MB）</td><td><code>src/xs_cache.py</code>（约 7 分钟）</td></tr>
+      <tr><td class="nowrap"><code>data/xs3_preds.pkl</code></td><td>xs3 各模型逐月预测、α 与 HGB 选参记录</td><td><code>run_xs3.py</code></td></tr>
+      <tr><td class="nowrap"><code>data/xs_universe.csv</code> · <code>data/xs_prices.csv</code></td><td>旧版 260 只池与未复权日线</td><td><code>src/fetch_universe.py</code> / <code>run_cross_section.py</code></td></tr>
+      <tr><td class="nowrap"><code>data/*.csv</code>（初版）· <code>data/etf_*.csv</code></td><td>指数 / 基金日线净值；5 只 ETF 日线</td><td><code>run_all.py</code> · <code>run_etf_rotation.py</code></td></tr>
+      <tr><td class="nowrap"><code>output/*_metrics.json</code></td><td>各报告的全部数字（<code>metrics.json</code>、<code>risk_metrics.json</code>、<code>etf_rotation.json</code>、<code>xs2_metrics.json</code>、<code>xs3_metrics.json</code>、<code>frictions_metrics.json</code>、<code>story_metrics.json</code>…）</td><td>各 <code>run_*.py</code> / <code>build_story.py</code></td></tr>
+      <tr><td class="nowrap"><code>output/*_report.html</code> · <code>*.svg</code></td><td>单文件自包含报告与单独图表</td><td>各 <code>run_*.py</code></td></tr>
+      <tr><td class="nowrap"><code>output/data_story.html</code></td><td>数据动画（约 1.8 MB，内嵌全部数据与脚本）</td><td><code>src/build_story.py</code></td></tr>
+      <tr><td class="nowrap"><code>site/</code></td><td>静态网站（首页、方法页、动画、7 份报告、小样式表；约 3.7 MB）</td><td><code>src/build_site.py</code>（生成物，可重建）</td></tr>
+    </tbody>
+  </table>
+  </div>
 
-    <h2 id="terms">3 · 名词速查</h2>
-    <table>
-      <thead><tr><th>名词</th><th>含义</th></tr></thead>
-      <tbody>
-        <tr><td><b>IC</b></td><td>当月截面 Spearman 秩相关：因子值（或模型得分）与<b>次月</b>实际收益的排序一致性。均值接近 0 说明没有稳定排序能力；|IC| ≥ 0.03–0.05 才算有些量级。</td></tr>
-        <tr><td><b>ICIR / t 值</b></td><td>ICIR = 平均 IC / IC 标准差；t ≈ ICIR × √月数。|t| &gt; 2 才谈得上统计显著，本实验所有模型的 |t| 都小于 0.8。</td></tr>
-        <tr><td><b>Q5 多头</b></td><td>每月末按得分取前 20% 等权持有（约 120–160 只），次月开盘调仓；不是多空组合，不含做空与融券。</td></tr>
-        <tr><td><b>等权基准</b></td><td>当全部有效股票等权持有、同样计成本与换手。它比 Q5 更分散，是判断「模型有没有用」的参照。</td></tr>
-        <tr><td><b>中位个股复利</b></td><td>把每个月全部股票收益的<b>中位数</b>当作一个月收益复利起来。它远低于等权，因为收益右偏 + 再平衡：少数暴涨股拉高均值，而中位股票长期接近零。</td></tr>
-        <tr><td><b>GARCH(1,1)</b></td><td>条件方差模型：σ²<sub>t</sub> = ω + α·r²<sub>t−1</sub> + β·σ²<sub>t−1</sub>。参数用方差目标法网格估计，α+β 越接近 1 说明波动越有记忆。</td></tr>
-        <tr><td><b>EWMA(0.94)</b></td><td>指数加权移动平均方差，λ=0.94；比 GARCH 少一个均值回归项，是常见的波动基准。</td></tr>
-        <tr><td><b>VaR / ES</b></td><td>Value-at-Risk / Expected Shortfall：给定置信度下未来 1 日的最大损失分位与超过分位的平均损失；报告同时给历史模拟法与参数法。</td></tr>
-        <tr><td><b>20 日 90% 区间</b></td><td>以最新收盘为起点、零漂移、用 GARCH 方差逐日外推累加得到的对数正态近似区间；只描述波动范围，不是价格预测。</td></tr>
-        <tr><td><b>目标波动仓位</b></td><td>仓位 = 目标年化波动 ÷ 当前预测年化波动，上限 100%。本报告用 15% 目标。</td></tr>
-        <tr><td><b>最大回撤</b></td><td>净值从历史高点到随后最低点的最大跌幅；本实验 Q5 Ridge 的 -28.1% 发生于 2026-05 → 2026-09。</td></tr>
-      </tbody>
-    </table>
+  <h2 id="universe"><span class="no">03</span>股票池与行业</h2>
+  <ul>
+    <li><strong>800 只池：</strong>2026-12 时点 A 股总市值排名前 800（新浪市值榜）。这是<strong>当前时点</strong>的池，不是历史每期真实可投资池；当年更大、后来缩水或退市的公司不在其中，构成幸存者偏差。</li>
+    <li><strong>次新股：</strong>800 只中 44 只在 2020 年之后上市，早期截面没有它们的数据，因此 2018–2020 年的有效股票数少于 800；早期横截面权重更集中。</li>
+    <li><strong>行业：</strong>来自雪球 F10，共 87 个行业；不足 5 只的小行业并入「其他」。</li>
+    <li><strong>初版 260 只池：</strong>2026-12 时点总市值前 260（新浪市值榜），价格未复权；7 因子、样本外 70 个月，与 800 只池结果不可直接比较。</li>
+    <li><strong>数据校验：</strong>对 800 只日线做过异常跳变检查——样本期内未发现单日涨幅 &gt;50% 或跌幅 &lt;−38% 的孤立跳变（这类跳变通常来自送转 / 拆股未复权）；2026 年单月个股涨跌幅可达 +117% / −34%，属于真实行情而非脏数据。</li>
+  </ul>
 
-    <h2 id="limits">4 · 五条不能忽略的限制</h2>
-    <ul>
-      <li><b>幸存者与时点偏差</b>：股票池、市值、行业都是 2026-12 的快照；退市或后来变小的公司不在池里。800 只里含 2020 年后上市的次新股，它们更早年份没有数据，导致早期截面股票数少于 800。</li>
-      <li><b>统计功效不足</b>：95 个样本外月、一条市场路径。均值 +0.005 的 IC 与 0 无法区分；多段 walk-forward 的 IC 在 -0.018 到 +0.047 之间来回变号。不要把某一年的高 IC 当作模型有效。</li>
-      <li><b>因子与模型选择仍受研究过程影响</b>：14 个因子来自常见文献而非穷举搜索，但仍是在同一份数据上挑选；手写 GBDT 与 sklearn HGB 没有做大规模超参搜索，结论只对当前配置有效。</li>
-      <li><b>摩擦与执行是近似</b>：涨跌停用开盘价对昨收近似判断，未区分 ST（5%）与新股无涨跌幅限制日期；volume 单位未在源数据标注，冲击用 volume×close 作成交额代理；ETF 只有日线收盘价，按月末收盘换仓，略偏乐观；基金为价格指数口径、不含分红。</li>
-      <li><b>回测不是实盘</b>：单一路径、无滑点微观结构、无税费细项（xs2/xs3 口径）、无强平与流动性枯竭情景。凡是要动钱的场景，请先纸面或小资金验证。</li>
-    </ul>
+  <h2 id="factors"><span class="no">04</span>因子定义与中性化</h2>
+  <p>月末对每只股票计算下列 14 个因子。计算顺序：原始值 → 横截面 2.5% 缩尾（winsor）→ 横截面 z-score → 在每期截面上对「行业哑变量 + 标准化 log 市值」做 OLS 取残差 → 残差再标准化。这样每期每个因子在截面上均值约为 0、标准差约为 1，且已剔除行业与市值的线性影响。</p>
+  <div class="tablewrap">
+  <table>
+    <thead><tr><th>因子</th><th>代码中的计算</th><th class="num">xs2 样本外月均 IC</th></tr></thead>
+    <tbody>
+      <tr><td class="nowrap">mom12_1</td><td><code>px / hist[-252] − 1</code>：12 个月价格动量</td><td class="num">−0.0088</td></tr>
+      <tr><td class="nowrap">mom6_1</td><td><code>px / hist[-126] − 1</code>：6 个月价格动量</td><td class="num">−0.0097</td></tr>
+      <tr><td class="nowrap">rev1m</td><td><code>px / hist[-21] − 1</code>：过去约 1 个月涨幅（反转因子取负向含义）</td><td class="num">−0.0261</td></tr>
+      <tr><td class="nowrap">rev1w</td><td><code>px / hist[-6] − 1</code>：过去约 1 周涨幅</td><td class="num">−0.0195</td></tr>
+      <tr><td class="nowrap">vol20</td><td>过去 20 日收益率标准差</td><td class="num">−0.0230</td></tr>
+      <tr><td class="nowrap">vol60</td><td>过去 60 日收益率标准差</td><td class="num">−0.0277</td></tr>
+      <tr><td class="nowrap">volratio</td><td><code>mean(volume[-20:]) / mean(volume[-60:])</code>：量能放大倍数</td><td class="num">−0.0014</td></tr>
+      <tr><td class="nowrap">rsi14</td><td>14 日 RSI，用过去 300 日窗口递推后取末值</td><td class="num">−0.0166</td></tr>
+      <tr><td class="nowrap">ma_gap</td><td><code>px / mean(close[-60:]) − 1</code>：相对 60 日均线乖离</td><td class="num">−0.0208</td></tr>
+      <tr><td class="nowrap">beta252</td><td>过去 252 日收益对当期股票池等权组合日收益的 beta（<code>cov / var</code>）</td><td class="num">−0.0028</td></tr>
+      <tr><td class="nowrap">skew60</td><td>过去 60 日收益率偏度</td><td class="num">−0.0091</td></tr>
+      <tr><td class="nowrap">max20</td><td>过去 20 日最大单日收益（彩票偏好代理）</td><td class="num">−0.0204</td></tr>
+      <tr><td class="nowrap">illiq</td><td><code>mean(|ret[-20:]|) / mean(volume[-20:]) × 1e9</code>：Amihud 非流动性代理（以成交量缩放）</td><td class="num">+0.0250</td></tr>
+      <tr><td class="nowrap">ind_mom</td><td><code>mom12_1 − 行业中位数(mom12_1)</code>：行业相对动量</td><td class="num">−0.0088</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="tnote">xs2 的 <code>build_features</code> 还额外生成了一列 <code>size</code>（log 市值），也被写入缓存；xs3 与数据动画只使用上述 14 个命名因子，xs2 旧报告的权重表因此有误（见勘误）。初版 260 只的 7 因子为 mom12_1、rev1m、vol60、volratio、rsi14、ma_gap、beta252，口径相同但没有行业 / 市值中性化。</p>
+  <h3>直接可见的因子事实</h3>
+  <ul>
+    <li>样本外 95 个月里，14 个单因子月均 IC 全部落在 ±0.03 内，最大的是 vol60（−0.0277）与 illiq（+0.0250），方向符合「低波动、低流动性溢价」的常见叙事，但量级不足以覆盖成本。</li>
+    <li>2026-06 至 2026-11 的最近 6 个月，13 个因子 IC 转负，只有 illiq 为正（+0.070）；beta252、vol60、rsi14、vol20、rev1m 分别低至 −0.15 至 −0.115。Q5 组合平均暴露于高波动（vol60 +0.51σ）、高非流动性（illiq +0.78σ）、高 6 月动量（mom6_1 +0.38σ），在这段逆风中回撤 −28.1%。</li>
+  </ul>
 
-    <h2 id="errata">5 · 已知勘误</h2>
-    <ul>
-      <li><b>xs2（2026-12 发现）</b>：旧版训练矩阵实际为 15 列（14 个命名因子 + 标准化市值残差 <code>size</code>），报告「最新权重」把 <code>size</code> 的系数误标成 <code>ind_mom</code>。xs2 的 IC / 绩效数字保留为旧口径；修正后的 14 因子口径见 xs3 报告与数据动画（数据动画使用 <code>ridge_fix</code>（α=30）与 <code>hgb_cv</code>，净值终点 5.92× / 6.17×）。</li>
-      <li><b>数据动画与 xs3 的小差别</b>：数据动画中 Q5 Ridge 用的是固定 α=30 的 <code>ridge_fix</code>（IC +0.0052，年化 25.19%），而 xs3 的「Ridge CV」是每 12 个月在训练窗口内选 α 的版本（+0.0051，年化 25.31%）；两者不可混用。<code>Q5 HGB</code> 用的是每 12 个月 CV 选参的 <code>hgb_cv</code>（年化 25.84%）。</li>
-      <li><b>东方财富与雪球口径</b>：初版报告的指数/基金来自东财，xs2 之后的个股来自雪球前复权；复权因子与分红处理不同，勿直接比较初版与 xs2 的 Q5 净值。</li>
-    </ul>
+  <h2 id="design"><span class="no">05</span>样本外设计与成本口径</h2>
+  <h3>日频（第一版）</h3>
+  <ul>
+    <li>GARCH 参数只用 2019-12-31 之前的数据估计后冻结；2020-01-01 至 2026-12-14 为样本外（1684 个交易日）。</li>
+    <li>Ridge 用 10 个价量特征（r1、r2、r3、r5、mom20、mom60、vol20、vol60、ma_gap、rsi14）预测未来 5 日收益，每 20 个交易日滚动重训，最少 750 个训练日，α=10，且训练标签只用当时已知的收益。</li>
+    <li>策略成本 5bp/边；MA20/60、GARCH 15% 波动率目标、Ridge 5 日方向各自的仓位与换手见报告表。</li>
+  </ul>
+  <h3>月频截面（xs2 / xs3 / 数据动画 / 摩擦）</h3>
+  <ul>
+    <li>因子面板 2018-01 至 2026-11 共 107 个月（计算第一个因子需要 252 个交易日历史，日线从 2017-10-31 开始）。</li>
+    <li>前 12 个月只用于训练；样本外为 2019-01 至 2026-11 共 95 个月。每月末用之前所有已知月份扩张窗口重训（xs2 / xs3 中每月都重训），训练标签是「当月因子 → 次月收益」，预测月不使用未来数据。</li>
+    <li>xs2 / xs3 / 数据动画的净值口径：Q5 多头 = 预测得分最高的 20% 等权（约 120–160 只），月度调仓；<strong>成本 10bp/边 × 换手</strong>（买入与卖出各按成交额 10bp；换手 = 相邻两期持仓权重差的绝对值之和）。不含印花税、冲击、涨跌停与整手约束——这些由目标五的摩擦模型单独处理。</li>
+  </ul>
+  <h3>摩擦（目标五）与 ETF（目标三）</h3>
+  <ul>
+    <li>股票逐笔：100 股整手；T+1 开盘价成交；佣金万 2.5（每笔最低 5 元）；印花税卖出单边（2023-08-28 前 0.1%、之后 0.05%）；过户费双边（2022-04-29 前 0.002%、之后 0.001%）；滑点单边 5bp；冲击成本 = 成交额 × 0.1 × 日波动 × √(成交额 / 日均成交额)，其中日均成交额用 <code>volume × close</code> 代理；开盘涨停不买、跌停不卖、停牌不交易；现金无息。信号为 xs2 同口径的 Q5 Ridge（α=30、14 个命名因子、20% 等权），94 个月（2019-03 至 2026-12）。</li>
+    <li>ETF 轮动：5 只 ETF 月度调仓，12 个月动量（252 日）、200 日均线过滤、取前 2 名等权、无合格标的则 100% 国债ETF；佣金万 1（最低 5 元）+ 2bp 滑点，无印花税与过户费；折溢价情景按单边 0/5/10/20bp 计入。</li>
+  </ul>
 
-    <h2 id="repro">6 · 本地复现</h2>
-    <p>环境：Python 3.10+、numpy、pandas；xs3 另需 scikit-learn（装在 <code>quant-lab/.libs/</code>，见 README）。全部命令在 <code>quant-lab/</code> 目录下执行：</p>
+  <h2 id="models"><span class="no">06</span>模型与调参</h2>
+  <h3>Ridge（闭式解）</h3>
+  <p>最小化 <code>‖y − Xw‖² + α‖w‖²</code>，特征与标签均为月末截面数据；截距项被保留在方程中（xs3 修复了早期 xs2 对截距误加零惩罚导致数值爆炸的问题）。xs2 / 摩擦使用固定 α=30；xs3 的 Ridge CV 每月在 α ∈ {3, 10, 30, 100, 300, 1000} 中用下文的净化 CV 选一个。</p>
+  <h3>手写梯度提升树（xs2，numpy）</h3>
+  <p>25 棵树、学习率 0.08、树深 2、叶节点最少 200 个样本，逐轮拟合残差；用于与线性模型和 sklearn 实现对照。xs2 的等权打分版本把 Ridge 与手写 GBDT 的预测组合。</p>
+  <h3>sklearn HistGradientBoosting（xs3）</h3>
+  <p><code>HistGradientBoostingRegressor(random_state=0, early_stopping=False)</code>。固定参数版用网格第 0 组；HGB CV 每 12 个月用净化 CV 从 6 组配置里选一组：</p>
+  <div class="tablewrap">
+  <table>
+    <thead><tr><th class="num">#</th><th class="num">max_iter</th><th class="num">learning_rate</th><th class="num">max_leaf_nodes</th><th class="num">min_samples_leaf</th><th class="num">l2_regularization</th></tr></thead>
+    <tbody>
+      <tr><td class="num">0（固定默认）</td><td class="num">150</td><td class="num">0.06</td><td class="num">15</td><td class="num">100</td><td class="num">1.0</td></tr>
+      <tr><td class="num">1</td><td class="num">150</td><td class="num">0.06</td><td class="num">7</td><td class="num">200</td><td class="num">1.0</td></tr>
+      <tr><td class="num">2</td><td class="num">300</td><td class="num">0.03</td><td class="num">31</td><td class="num">50</td><td class="num">1.0</td></tr>
+      <tr><td class="num">3</td><td class="num">150</td><td class="num">0.03</td><td class="num">15</td><td class="num">100</td><td class="num">5.0</td></tr>
+      <tr><td class="num">4</td><td class="num">100</td><td class="num">0.10</td><td class="num">15</td><td class="num">100</td><td class="num">1.0</td></tr>
+      <tr><td class="num">5</td><td class="num">300</td><td class="num">0.06</td><td class="num">15</td><td class="num">200</td><td class="num">0.0</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <h3>净化时间序列 CV（避免未来信息泄漏）</h3>
+  <p>在预测月 k 之前取最近 3 个验证块，每块 12 个月（分别覆盖 k−12..k、k−24..k−12、k−36..k−24 的月份区间，且起点不早于第 12 个月）。对每个验证块，训练集只用它开始之前 2 个月及更早的月份——因为训练样本 j 的标签是 j→j+1 月收益，这样训练标签与验证块首月之间至少空出 1 个月，不会重叠。以 3 个验证块的平均截面 Spearman IC 为得分，选最高者。Ridge CV 每月选 α；HGB CV 每 12 个月选一次配置（其余月份沿用上次选择，首个调参月训练样本不足时退回第 0 组）。</p>
+  <h3>集成</h3>
+  <p>每月把 Ridge CV 与 HGB CV 的预测分别做截面 z-score 后等权相加（报告图例称「集成(排序平均)」），再取前 20% 构建 Q5。它的 IC 与收益都介于两者之间，没有产生额外增量。</p>
+
+  <h2 id="terms"><span class="no">07</span>名词速查</h2>
+  <div class="tablewrap">
+  <table>
+    <thead><tr><th>名词</th><th>含义</th></tr></thead>
+    <tbody>
+      <tr><td class="nowrap"><strong>IC</strong></td><td>当月截面 Spearman 秩相关：因子值（或模型得分）与<strong>次月</strong>实际收益的排序一致性。均值接近 0 说明没有稳定排序能力；|IC| ≥ 0.03–0.05 才算有些量级。</td></tr>
+      <tr><td class="nowrap"><strong>ICIR / t 值</strong></td><td>ICIR = 平均 IC / IC 标准差；t ≈ ICIR × √月数。|t| &gt; 2 才谈得上统计显著，本实验所有模型的 |t| 都小于 0.8。</td></tr>
+      <tr><td class="nowrap"><strong>命中率</strong></td><td>IC 表中指 IC 为正的月份占比（约 50% 即无方向稳定性）；绩效表中指持仓月份取得正收益的占比。</td></tr>
+      <tr><td class="nowrap"><strong>Q5 多头</strong></td><td>每月末按得分取前 20% 等权持有（约 120–160 只），次月调仓；不是多空组合，不含做空与融券。</td></tr>
+      <tr><td class="nowrap"><strong>等权基准</strong></td><td>当月全部有效股票等权持有、同样计成本与换手；比 Q5 更分散，是判断「模型有没有用」的参照。</td></tr>
+      <tr><td class="nowrap"><strong>十分位组合</strong></td><td>按得分从低到高把股票分成 10 组（D1 最低、D10 最高）等权持有，看各组月均收益是否单调；单调性比最高组的绝对收益更能说明排序能力。</td></tr>
+      <tr><td class="nowrap"><strong>中位个股复利</strong></td><td>把每个月全部股票收益的<strong>中位数</strong>当作月收益复利。它远低于等权，因为分布右偏 + 再平衡：少数暴涨股拉高算术平均，而中位股票长期接近零。</td></tr>
+      <tr><td class="nowrap"><strong>GARCH(1,1)</strong></td><td>条件方差模型：σ²<sub>t</sub> = ω + α·r²<sub>t−1</sub> + β·σ²<sub>t−1</sub>。参数用方差目标法 + 网格/细化估计；α+β 越接近 1 说明波动记忆越长。</td></tr>
+      <tr><td class="nowrap"><strong>EWMA(0.94)</strong></td><td>指数加权移动平均方差，λ=0.94；没有均值回归项的波动基准。</td></tr>
+      <tr><td class="nowrap"><strong>QLIKE</strong></td><td>方差预测的损失函数：对预测方差与已实现收益平方（或已实现方差）的对数似然偏离，<strong>越低越好</strong>（本报告为负值）。</td></tr>
+      <tr><td class="nowrap"><strong>VaR / ES</strong></td><td>Value-at-Risk / Expected Shortfall：给定置信度下未来 1 日损失的分位数，以及超过该分位后的平均损失。报告同时给历史模拟法与 GARCH 参数法。</td></tr>
+      <tr><td class="nowrap"><strong>20 日 90% 区间</strong></td><td>以最新收盘为起点、零漂移、用 GARCH 方差逐日外推累加得到的对数正态近似区间；只描述波动范围，不是价格预测。</td></tr>
+      <tr><td class="nowrap"><strong>目标波动仓位</strong></td><td>仓位 = 目标年化波动 ÷ 当前预测年化波动，上限 100%。报告用 15% 目标；例如沪深300 预测 17.65% 时建议仓位约 88%。</td></tr>
+      <tr><td class="nowrap"><strong>最大回撤</strong></td><td>净值从历史高点到随后最低点的最大跌幅；数据动画里 Q5 Ridge 的 −28.1% 发生于 2026-05 的 7.66× → 2026-09 的 5.51×，到样本末仍未收复。</td></tr>
+      <tr><td class="nowrap"><strong>年化换手</strong></td><td>一年内买卖权重绝对值之和（双边）；xs2 的 Q5 组合年化换手约 448%，即大约每季度把持仓换掉一遍。</td></tr>
+      <tr><td class="nowrap"><strong>整手约束 / 容量</strong></td><td>A 股买入以 100 股为一手。资金越小、股价越高，越多股票买不起一手——10 万账户 9,222 次下单被跳过，82.8% 资金闲置。策略容量指策略在多大资金规模下仍能按设计执行。</td></tr>
+      <tr><td class="nowrap"><strong>冲击成本</strong></td><td>大额成交推动价格的不利变动，本模型用平方根形式：成交额 × 0.1 × 日波动 × √(成交额 / 日均成交额)；1 亿资金时年化约 0.27%。</td></tr>
+      <tr><td class="nowrap"><strong>幸存者偏差 / 时点偏差</strong></td><td>用「今天还活着、今天很大」的股票去回测过去：退市股与当年的大公司缺席，市值与行业用的是当前快照。</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h2 id="limits"><span class="no">08</span>限制</h2>
+  <ol>
+    <li><strong>幸存者与时点偏差：</strong>股票池、市值、行业都是 2026-12 的快照；退市或后来变小的公司不在池里。800 只中含 2020 年后上市的次新股，更早年份没有数据，导致早期截面股票数少于 800、权重更集中。</li>
+    <li><strong>统计功效不足：</strong>95 个样本外月、一条市场路径。均值 +0.005 的 IC 与 0 无法区分；多段 walk-forward 的 IC 在 −7% 到 +5% 之间来回变号。不要把某一年的高 IC 当作模型有效。</li>
+    <li><strong>研究过程本身的选择：</strong>14 个因子来自常见文献而非穷举搜索，但仍是在同一份数据上挑选；手写 GBDT 与 sklearn HGB 没有做大规模超参搜索，结论只对当前配置有效。ETF 轮动的参数与区间也没有独立样本外。</li>
+    <li><strong>数据口径混用：</strong>初版用东财前复权；260 只截面用新浪未复权（未做除权调整，可能产生假的涨跌跳变）；xs2 之后用雪球前复权。复权方式与样本区间不同，跨报告的净值与收益不能直接对比。</li>
+    <li><strong>摩擦与执行是近似：</strong>涨跌停用开盘价对昨收近似判断，未区分 ST（5%）与新股无涨跌幅限制日期；volume 单位未在源数据标注，冲击用 volume×close 作成交额代理；ETF 只有日线收盘价，按月末收盘换仓，略偏乐观；现金无息、未计分红税与融券成本。</li>
+    <li><strong>回测不是实盘：</strong>单一路径、无市场冲击下的流动性枯竭情景、无强平与赎回压力测试。凡是要动钱的场景，请先纸面交易或小资金验证。</li>
+  </ol>
+
+  <h2 id="errata"><span class="no">09</span>已知勘误</h2>
+  <ul>
+    <li><strong>xs2 权重表（2026-12 发现）：</strong>旧版训练矩阵实际为 15 列（14 个命名因子 + 标准化市值残差 <code>size</code>），报告「最新权重」把 <code>size</code> 的系数误标成 <code>ind_mom</code>。xs2 的 IC / 绩效数字保留为旧口径；修正后的 14 因子口径见 xs3 报告与数据动画（数据动画使用 <code>ridge_fix</code>（α=30）与 <code>hgb_cv</code>，终点 5.92× / 6.17×）。</li>
+    <li><strong>数据动画与 xs3 的口径差别：</strong>数据动画中 Q5 Ridge 用固定 α=30 的 <code>ridge_fix</code>（IC +0.0052，年化 25.19%），xs3 的「Ridge CV」是每月在训练窗口内选 α 的版本（+0.0051，年化 25.31%）；两者不可混用。数据动画的 Q5 HGB 用每 12 个月 CV 选参的 <code>hgb_cv</code>（年化 25.84%）。</li>
+    <li><strong>截距惩罚：</strong>xs2 早期闭式解曾把常数列的 gram 对角设为 0（无截距惩罚）导致参数爆炸、预测到 1e25，已改为保留截距惩罚；xs3 使用修复后的版本。</li>
+    <li><strong>数据源差异：</strong>初版指数/基金来自东财，xs2 之后个股来自雪球；同一交易日两个来源的复权价可能不同，勿混用。</li>
+  </ul>
+
+  <h2 id="repro"><span class="no">10</span>复现与产物</h2>
+  <p>环境：Python 3.10+、numpy、pandas；xs3 另需 scikit-learn（装在 <code>quant-lab/.libs/</code>，不污染全局，已被 gitignore；安装方式见 README：<code>pip download … -i https://pypi.org/simple</code> 后 <code>pip install --no-index --find-links .wheels --no-deps --target .libs scikit-learn scipy joblib threadpoolctl cloudpickle narwhals</code>）。全部命令在 <code>quant-lab/</code> 目录下执行：</p>
 <pre><code>rem 基础：波动率实验 + 初版 260 只截面 + 风险工具包 + ETF 轮动 + 摩擦细化
 python run_all.py
 python run_cross_section.py
@@ -250,21 +295,18 @@ python -m http.server 8770 --directory site
 
 rem 实时面板（独立服务，盘中展示用）
 python live/live_server.py --port 8765</code></pre>
-    <p>详细目录、字段、每个报告的数字与限制见仓库内 <code>quant-lab/README.md</code>；报告里的每个数字都有对应的 <code>output/*_metrics.json</code>。目标三的实盘落地方案（数据源 / 接口对比、替代方法、风控、合规与路线）见 <code>quant-lab/docs/real_trading_plan.md</code>。</p>
+  <p><strong>产物：</strong>每份报告都有同名 <code>output/*_metrics.json</code>（零依赖可读，本页所有数字的来源）；<code>output/data_story.html</code> 与 <code>story_metrics.json</code> 是数据动画及其批注数字；<code>site/</code> 是由 <code>src/build_site.py</code> 生成的静态网站。详细目录、字段与每份报告的数字见仓库内 <code>quant-lab/README.md</code>，实盘落地方案见 <code>quant-lab/docs/real_trading_plan.md</code>。</p>
 
-    <div class="kv">
-      <div><b>800</b><span>只 A 股（2026-12 时点市值前 800）</span></div>
-      <div><b>2018-01 → 2026-11</b><span>107 个月因子面板 · 暖场 12 个月</span></div>
-      <div><b>95</b><span>个样本外月（2019-01 至 2026-11）</span></div>
-    </div>
-
-    <div class="note"><b>定位声明：</b>本站是一个可复现的统计实验与可视化作品，记录的是历史数据里「什么能被预测、什么不能」。它不推荐任何股票、基金或交易策略，也不构成投资建议。</div>
-  </article>
+  <div class="tnote" style="border-top:1px solid var(--line);padding-top:14px;margin-top:30px"><strong>定位声明：</strong>本站是一个可复现的统计实验与可视化作品，记录的是历史数据里「什么能被预测、什么不能」。它不推荐任何股票、基金或交易策略，也不构成投资建议。</div>
 </div>
+</main>
 
-<footer class="foot">
-  <div class="wrap narrow">
-    <div class="row"><div>quant-lab · 方法与复现</div><div><a href="index.html">← 返回首页</a> · <a href="data_story.html">数据动画</a></div></div>
+<footer>
+  <div class="wrap">
+    <div class="row">
+      <div>quant-lab · 数据与方法</div>
+      <div><a href="index.html">← 返回首页</a> · <a href="data_story.html">数据动画</a></div>
+    </div>
   </div>
 </footer>
 </body>

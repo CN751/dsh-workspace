@@ -94,7 +94,7 @@ set PYTHONPATH=.libs && python run_xs3.py
 | `run_frictions.py` | 目标五入口：10 万/100 万/1000 万/1 亿四个资金规模 + ETF 折溢价敏感性 → 报告 |
 | `src/build_story.py` | 数据动画生成器：把 800 只 × 107 月的因子、收益、预测、净值烘焙进单文件 HTML（含自动批注） |
 | `src/build_site.py` | 静态网站生成器：写首页与方法页，拷贝数据动画/各报告并注入「返回首页」，生成 `site/` |
-| `site/` | 可直接托管的静态网站（`index.html`、`methods.html`、报告与缩略图，约 3.8 MB，入库） |
+| `site/` | 可直接托管的静态网站（`index.html`、`methods.html`、数据动画、7 份报告、`assets/site.css`；约 2.5 MB、11 个文件，入库） |
 | `.libs/` | 可选本地依赖（scikit-learn 等，gitignore，不入库） |
 | `data/` | 抓取后的 CSV 缓存（可重建） |
 | `output/` | 报告、图、指标 JSON、预测 CSV |
@@ -259,23 +259,23 @@ python live/live_server.py --port 8765
 
 ## 静态网站（site/）
 
-`python src/build_site.py` 把已有产物组装成一个无需构建工具、无外部 CDN 的静态站点，输出到 `site/`（约 3.8 MB，22 个文件，已入库）：
+`python src/build_site.py` 把已有产物组装成一个**内容优先、版式克制**的静态站点：白底单栏正文、纯文档样式、无图片缩略图、无卡片网格、无外部 CDN。输出到 `site/`（约 2.5 MB，11 个文件，已入库）：
 
 | 页面 | 内容 |
 |---|---|
-| `site/index.html` | 首页：hero + 关键数字条、数据动画导览、五份主报告卡片（各自缩略图/指标 chips）、边界说明、方法与边界入口 |
-| `site/methods.html` | 数据来源、样本外划分与成本口径、名词速查、五条限制、已知勘误、本地复现命令 |
-| `site/data_story.html` | 整体数据动画（原样拷贝 `output/data_story.html`，右上角注入「← quant-lab 首页」） |
+| `site/index.html` | 首页 = 研究简报：一句话结论；1 关键发现（7 条）；2 八组实验总览表；3 实验细节（3.1 方向与波动率、3.2 截面 xs2/xs3、3.3 风险仪表盘、3.4 交易摩擦、3.5 ETF 轮动，各附结果表）；4 14 因子表（定义 + xs2 IC + 近 6 个月 IC）；5 常见误读 7 问；6 边界；7 报告索引；8 复现 |
+| `site/methods.html` | 数据与方法：数据来源表；数据文件与产物；股票池与行业；因子定义、公式与中性化；样本外设计与成本口径；模型与调参（Ridge、手写 GBDT、sklearn HGB 6 组网格、净化 CV、集成）；名词速查 18 条；限制 6 条；已知勘误；复现命令与产物 |
+| `site/data_story.html` | 整体数据动画（原样拷贝 `output/data_story.html`，右上角注入「← 返回首页」） |
 | `site/xs3_report.html`、`frictions_report.html`、`xs2_report.html`、`risk_report.html`、`etf_rotation.html` | 五份主报告（单文件自包含，右下角注入返回首页） |
 | `site/cross_section_report.html`、`report.html` | 初版 260 只截面报告、第一版波动率报告（归档） |
-| `site/img/*.png`、`site/assets/site.css` | 缩略图（来自 `output/preview_*.png`）与首页/方法页样式 |
+| `site/assets/site.css` | 首页与方法页共用的一份小样式表（约 4 KB） |
 
-- **构建**：`python src/build_site.py`。每次运行会先清空并重建 `site/`；它读取 `output/data_story.html`、7 份 `output/*_report.html` 与 `output/preview_*.png`，所以**先跑数据动画与各报告脚本，再跑 build_site**（其中风险/ETF/xs2 的缩略图由 `output/risk_01_vol.svg` 等渲染成 `preview_risk_vol.png`、`preview_etf_equity.png`、`preview_xs2_heatmap.png`，已随 `output/` 生成）。
+- **构建**：`python src/build_site.py`。每次运行会先清空并重建 `site/`；它读取 `output/data_story.html` 与 7 份 `output/*_report.html`（不再依赖缩略图），所以**先跑数据动画与各报告脚本，再跑 build_site**。首页与方法页的 HTML 与 CSS 写在 `src/build_site.py` 的 `CSS` / `INDEX` / `METHODS` 里。
 - **预览**：`python -m http.server 8770 --directory site`，浏览器打开 `http://127.0.0.1:8770/`；页面全部用相对链接，直接双击 `site/index.html` 也能离线打开（数据动画的字体与脚本全部内嵌，不联网）。
 - **托管**：把 `site/` 整个目录上传到任意静态托管即可（GitHub Pages 可把 `site/` 作为发布目录；对象存储开静态网站首页设为 `index.html`）。所有链接都是相对路径，无服务端依赖。
-- **返回首页胶囊**：注入在报告 `</body>` 前固定定位（浅色报告右下角深色胶囊；深色数据动画右上角玻璃胶囊），不影响报告原有内容与打印样式之外的结构；动画为深色主题，注入样式用 `ql-back` 类名隔离。
-- **维护提示**：报告或动画内容更新后重跑 `python src/build_site.py` 即可同步；`site/` 是生成物，不建议手动改 `site/*.html`（会被下一次构建覆盖），改 `src/build_site.py` 里的 `INDEX`/`METHODS`/`CSS` 或对应报告脚本。
-- **验证记录**（Edge headless，本机 2026-12-14）：首页 1440×3000、方法页 1440×4200 与 600 宽窄屏、xs3 报告页均渲染正常；本地 `python -m http.server 8770` 下 `/`、`/methods.html`、`/data_story.html`、`/xs3_report.html`、`/assets/site.css`、`/img/*.png` 全部 HTTP 200。
+- **返回首页胶囊**：注入在报告 `</body>` 前固定定位（浅色报告右下角深色胶囊；深色数据动画右上角玻璃胶囊），不影响报告原有内容；注入样式用 `ql-back` 类名隔离。
+- **维护提示**：报告或动画内容更新后重跑 `python src/build_site.py` 即可同步；`site/` 是生成物，不建议手动改 `site/*.html`（会被下一次构建覆盖），改 `src/build_site.py` 或对应报告脚本。
+- **验证记录**（Edge headless，本机 2026-12-14，简化版）：1280 宽下首页（约 8678 px）与方法页（约 8020 px）逐段截图核对，标题、关键发现、实验总览宽表、实验细节各表、因子表、FAQ、名词表、限制、勘误、报告索引、复现与页脚均正常；≥1000 px 视口下宽表向两侧扩展以容纳 9–11 列，窄视口横向滚动；锚点与相对链接脚本校验通过（index：13 个 id / 44 条链接；methods：10 个 id / 17 条链接，无失效）；8 份注入页均带返回胶囊；本地 8770 服务下 `/`、`/methods.html`、`/data_story.html`、`/xs3_report.html` 均为 HTTP 200。
 
 ## 输出
 
@@ -292,7 +292,7 @@ python live/live_server.py --port 8765
 - `output/xs2_report.html`、`xs2_metrics.json`、`xs2_01_ic_heatmap.svg` … `xs2_05_model.svg`：升级版截面输出。
 - `output/etf_rotation.html`、`etf_rotation.json`、`etf_01_equity.svg`、`etf_02_drawdown.svg`：ETF 轮动原型输出。
 - `output/data_story.html`、`story_metrics.json`、`preview_story.gif`：整体数据动画（交互回放、复核数字、离线预览）。
-- `site/`：静态网站（首页 `index.html`、方法页 `methods.html`、数据动画、7 份报告、`img/` 缩略图、`assets/site.css`），由 `src/build_site.py` 生成并入库。
+- `site/`：静态网站（首页 `index.html`、方法页 `methods.html`、数据动画、7 份报告、`assets/site.css`；11 个文件，约 2.5 MB），由 `src/build_site.py` 生成并入库。
 - 实时面板运行时无静态产物，状态在内存；`output/live_server.log` 为服务日志。
 
 ## 数据与已知限制
