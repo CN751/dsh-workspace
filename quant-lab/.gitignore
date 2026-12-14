@@ -6,3 +6,5 @@ __pycache__/
 data/*.pkl
 .libs/
 data_test/
+output/*.gif
+output/_frames/

@@ -41,6 +41,10 @@ set PYTHONPATH=.libs && python run_xs3.py
 
 rem 目标五：交易摩擦细化（仓位级回测：整手/税费/滑点/冲击/涨跌停 + ETF 折溢价敏感性，约 1 分钟）
 python run_frictions.py
+
+rem 数据动画：读 xs2 因子缓存与 xs3 预测缓存，生成单文件交互回放（约 5 秒；浏览器打开 output/data_story.html）
+rem 前置：data/xs2_cache.pkl（python src/xs_cache.py）与 data/xs3_preds.pkl（跑过一次 run_xs3.py）
+python src/build_story.py
 ```
 
 依赖：Python 3.10+、numpy、pandas。基础实验（run_all / run_cross_section / run_risk / run_xs2 / run_etf_rotation / run_frictions / 实时面板）**不需要** matplotlib / scipy / sklearn。网络除首次抓取外，实时面板需盘中行情。目标三的实盘落地方案（接口对比、风控、合规、路线）见 `docs/real_trading_plan.md`。
@@ -83,6 +87,7 @@ set PYTHONPATH=.libs && python run_xs3.py
 | `run_xs3.py` | 目标四入口：sklearn HistGradientBoosting、净化时间序列 CV 调参、Ridge/树/集成对比 |
 | `src/frictions.py` | 目标五计算库：仓位级股票回测（整手/费用/滑点/冲击/涨跌停/停牌）与 ETF 摩擦模型 |
 | `run_frictions.py` | 目标五入口：10 万/100 万/1000 万/1 亿四个资金规模 + ETF 折溢价敏感性 → 报告 |
+| `src/build_story.py` | 数据动画生成器：把 800 只 × 107 月的因子、收益、预测、净值烘焙进单文件 HTML（含自动批注） |
 | `.libs/` | 可选本地依赖（scikit-learn 等，gitignore，不入库） |
 | `data/` | 抓取后的 CSV 缓存（可重建） |
 | `output/` | 报告、图、指标 JSON、预测 CSV |
@@ -219,6 +224,32 @@ python live/live_server.py --port 8765
 - **产物**：`output/frictions_report.html`、`frictions_metrics.json`、`frictions_01_equity.svg` … `frictions_04_etf_prem.svg`。
 - **限制**：涨跌停用开盘价对昨收近似判断，未单独处理 ST（5%）与新股无涨跌幅限制日期；volume 单位未在源数据标注，冲击用 volume×close 作成交额代理；ETF 只有日线收盘价，按月末收盘换仓，略偏乐观。
 
+## 整体数据动画（data_story）
+
+`python src/build_story.py`（约 5 秒；读 `data/xs2_cache.pkl`、`data/xs3_preds.pkl`、`data/full_universe.csv`）→ `output/data_story.html`（约 1.8 MB，单文件、无外部依赖、离线可开）。数据范围：800 只 A 股 × 107 个月（2018-01 至 2026-11，其中前 12 个月为暖场训练期，样本外 95 个月）。
+
+**它补的是什么**：静态报告只给终点数字，动画把「同时发生过什么」摆到同一屏：
+
+- **左：全市场星图**（Canvas 散点）。每点一只股票、逐月过渡。横轴 / 纵轴可在「因子平面（6-1 月动量 z × 60 日波动 z）」与「模型视角（Ridge 得分分位 × 60 日波动 z）」间切换；颜色 = **次月实际收益**（红 ≥ +15%、绿 ≤ -15%，事后复盘用）；点大小 = 2026-12 市值（静态近似）；金色圆环 = Ridge α=30 选中的 Q5（前 20%，样本末 145 只）；灰点 = 次月收益缺失。悬停任一股票看名称、代码、两个坐标、Ridge 得分分位、次月收益、是否在 Q5。
+- **右上：净值竞速**。Q5 Ridge α=30、Q5 HGB（CV 选参）、等权 800 只，同口径 10bp/边 × 换手、月度换仓；只有当前月份之前的点才画出。
+- **右中：模型月度 IC**。柱 = Ridge α=30 的当月截面 Spearman IC（红正绿负），线 = 累计 ΣIC（右轴）。`|IC|` 常年在 ±0.05 内，个别月份冲到 ±0.3 又反转。
+- **右下：因子风向**。当月 14 个因子各自的截面 IC（横轴 ±0.20，超界截断但数字保留真值）。
+- **顶部 KPI**：当月有效股票数、个股次月中位收益、上涨占比、截面离散度、Ridge 月度 IC、Q5 Ridge 次月净收益。
+- **自动批注**：10 条从数据里算出来的「重点卡」（暖场、起点、Q5 的底色、回撤的形状、最近 6 个月风向、终点等），点击或播放到对应月份会高亮；全部由脚本按数据生成，不是手写旁白。
+- **操作**：播放 / 暂停 / 重播、拖动时间轴、0.5× / 1× / 2× / 4× 速度，键盘 `Space` 播放暂停、`←`/`→` 逐月；URL hash 可定位，例如 `data_story.html#m=101&pause=1`（m = 月份序号 0–106，可加 `mode=score`）。
+
+**从动画里能直接读出的几件事**（都是已有证据的重新表达，不是新证据）：
+
+- 终点：Q5 HGB 6.17×、Q5 Ridge 5.92×、等权 800 只 4.71×；而**每月「中位个股」复利只有 0.99×** —— 等权跑赢中位个股是再平衡 + 右偏分布的算术，不是选股。
+- Q5 圆环长期偏向右上角（高波动、高动量），样本末平均因子暴露：`vol60 +0.51σ`、`mom6_1 +0.38σ`、`illiq +0.78σ`、`rev1m -0.22σ`。2026-06 单月 IC 最低 -0.289，Q5 当月净收益 -16.74%。
+- 回撤的形状：Q5 Ridge 自 2026-05 的 7.66× 跌到 2026-09 的 5.51×（-28.1%），到样本末 2026-11 仍未回到前高；等权加回撤更浅（Sharpe 1.08 > 1.00）。
+- 最近 6 个月（2026-06 至 2026-11）因子风向：Beta(252)、60 日波动、RSI14、20 日波动、1 月反转等 IC 都转负，唯一为正的是非流动性因子（+0.070）—— 低波动 / 低 Beta / 反转占优，Q5 恰好在逆风一侧。
+- IC 月度标准差约 0.10，均值 +0.005（t≈0.51）；单月 IC 冲到 +0.238（2020-03）或 -0.289（2026-06）都是常见噪声量级，不能当成模型「变强 / 变弱」的信号。
+
+**它不能补的**：动画只重新呈现同一份数据，不改变统计功效（仍是 95 个样本外月、一条市场路径）；幸存者偏差（universe 为 2026-12 时点前 800）、时点偏差（市值/行业为当前快照）、未复权/未计税费与冲击的部分仍沿 xs2/xs3 口径；颜色是**事后**次月收益，不能用于交易。`Q5 Ridge` 用的是固定 α=30 的 `ridge_fix`，`Q5 HGB` 用的是每 12 个月净化 CV 选参的 `hgb_cv`，净值与 `xs3_metrics.json` 一致。
+
+**产物**：`output/data_story.html`（交互成品）、`output/story_metrics.json`（自动批注用到的关键数字，便于复核）、`output/preview_story.gif`（离线预览，可由 Edge headless 逐帧截图重建，不随仓库提交）。
+
 ## 输出
 
 - `output/report.html`：主报告（内嵌全部图与表）。
@@ -233,6 +264,7 @@ python live/live_server.py --port 8765
 - `output/risk_report.html`、`risk_metrics.json`、`risk_01_vol.svg` … `risk_04_corr.svg`：风险工具包输出。
 - `output/xs2_report.html`、`xs2_metrics.json`、`xs2_01_ic_heatmap.svg` … `xs2_05_model.svg`：升级版截面输出。
 - `output/etf_rotation.html`、`etf_rotation.json`、`etf_01_equity.svg`、`etf_02_drawdown.svg`：ETF 轮动原型输出。
+- `output/data_story.html`、`story_metrics.json`、`preview_story.gif`：整体数据动画（交互回放、复核数字、离线预览）。
 - 实时面板运行时无静态产物，状态在内存；`output/live_server.log` 为服务日志。
 
 ## 数据与已知限制
