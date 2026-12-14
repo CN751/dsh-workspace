@@ -1,0 +1,4 @@
+- insert:
+    - id: dsh-tool-telemetry
+      name: dsh-tool-telemetry
+      config: {}

@@ -1,0 +1,51 @@
+{
+  "name": "dsh-tool-telemetry",
+  "version": "0.1.0",
+  "description": "Tool-call telemetry for DSH: aggregate call counts, error rates, latency percentiles, payload sizes and cache usage across recent sessions, drill into one session, and scan for repeated calls, error clusters and oversized results.",
+  "keywords": [
+    "dsh-plugin",
+    "telemetry",
+    "observability",
+    "tool-calls",
+    "session-logs"
+  ],
+  "type": "module",
+  "main": "./index.js",
+  "exports": {
+    ".": "./index.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "lib",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "docs",
+    "icon.svg",
+    "README.md"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "engines": {
+    "node": ">=20",
+    "dsh": ">=0.3.0-0 <0.4.0-0"
+  },
+  "scripts": {
+    "check": "node --check index.js && node --check lib/format.js && node --check lib/stats.js && node --check lib/agg.js && node --check lib/render.js && node --check scripts/verify-plugin.mjs",
+    "test": "node --test",
+    "verify": "node scripts/verify-plugin.mjs"
+  },
+  "peerDependencies": {
+    "@deepseek-ai/dsh-tools": ">=0.3.0-0 <0.4.0-0"
+  },
+  "peerDependenciesMeta": {
+    "@deepseek-ai/dsh-tools": {
+      "optional": true
+    }
+  },
+  "license": "MIT"
+}
