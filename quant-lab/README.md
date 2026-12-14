@@ -39,8 +39,12 @@ rem 前置：先把中性化因子面板缓存到 data/xs2_cache.pkl（约 7 分
 python src/xs_cache.py
 set PYTHONPATH=.libs && python run_xs3.py
 
-rem 目标五：交易摩擦细化（仓位级回测：整手/税费/滑点/冲击/涨跌停 + ETF 折溢价敏感性，约 1 分钟）
+rem 目标五：交易摩擦细化（仓位级回测：整手/税费/滑点/冲击/涨跌停 + ETF 折溢价敏感性，约 30 秒）
 python run_frictions.py
+
+rem 口径对齐：95 个预测月（含部分月）vs 94 个完整持有月（约 4 秒，输出 output/window_alignment.json）
+rem 前置：data/xs3_preds.pkl（跑过一次 run_xs3.py）与 .libs 依赖（导入 run_xs3 需要 sklearn）
+set PYTHONPATH=.libs && python src/window_alignment.py
 
 rem 数据动画：读 xs2 因子缓存与 xs3 预测缓存，生成单文件交互回放（约 5 秒；浏览器打开 output/data_story.html）
 rem 前置：data/xs2_cache.pkl（python src/xs_cache.py）与 data/xs3_preds.pkl（跑过一次 run_xs3.py）
@@ -52,7 +56,7 @@ python -m http.server 8770 --directory site
 rem 浏览器打开 http://127.0.0.1:8770/ ；也可直接双击 site/index.html（file:// 可开）
 ```
 
-依赖：Python 3.10+、numpy、pandas。基础实验（run_all / run_cross_section / run_risk / run_xs2 / run_etf_rotation / run_frictions / 实时面板）**不需要** matplotlib / scipy / sklearn。网络除首次抓取外，实时面板需盘中行情。目标三的实盘落地方案（接口对比、风控、合规、路线）见 `docs/real_trading_plan.md`。
+依赖：Python 3.10+、numpy、pandas。基础实验（run_all / run_cross_section / run_risk / run_xs2 / run_etf_rotation / run_frictions / 实时面板）**不需要** matplotlib / scipy / sklearn；`run_xs3.py` 与口径对齐脚本 `src/window_alignment.py` 需要 `.libs` 里的 scikit-learn（后者导入 run_xs3 的评估函数，不重新训练）。网络除首次抓取外，实时面板需盘中行情。目标三的实盘落地方案摘要已上站（`site/real_trading.html`），完整版见 `docs/real_trading_plan.md`。
 
 `run_xs3.py`（目标四）可选依赖 scikit-learn，装在 `quant-lab/.libs/`（不污染全局，且已被 `.gitignore` 忽略）：
 
@@ -92,9 +96,10 @@ set PYTHONPATH=.libs && python run_xs3.py
 | `run_xs3.py` | 目标四入口：sklearn HistGradientBoosting、净化时间序列 CV 调参、Ridge/树/集成对比 |
 | `src/frictions.py` | 目标五计算库：仓位级股票回测（整手/费用/滑点/冲击/涨跌停/停牌）与 ETF 摩擦模型 |
 | `run_frictions.py` | 目标五入口：10 万/100 万/1000 万/1 亿四个资金规模 + ETF 折溢价敏感性 → 报告 |
+| `src/window_alignment.py` | 94/95 个月口径对齐：用与 `run_xs3.py` 相同的评估逻辑分别算 95 个预测月（含部分月）与 94 个完整月 → `output/window_alignment.json` |
 | `src/build_story.py` | 数据动画生成器：把 800 只 × 107 月的因子、收益、预测、净值烘焙进单文件 HTML（含自动批注） |
-| `src/build_site.py` | 静态网站生成器：写首页与方法页，拷贝数据动画/各报告并注入「返回首页」，生成 `site/` |
-| `site/` | 可直接托管的静态网站（`index.html`、`methods.html`、数据动画、7 份报告、`assets/site.css`；约 2.5 MB、11 个文件，入库） |
+| `src/build_site.py` | 静态网站生成器：写首页、方法页与实盘落地页（`real_trading.html`），并把 `window_alignment.json` 渲染成 94/95 对照表；拷贝数据动画/各报告并注入「返回首页」，生成 `site/` |
+| `site/` | 可直接托管的静态网站（`index.html`、`methods.html`、`real_trading.html`、数据动画、7 份报告、`assets/site.css`；约 2.5 MB、12 个文件，入库） |
 | `.libs/` | 可选本地依赖（scikit-learn 等，gitignore，不入库） |
 | `data/` | 抓取后的 CSV 缓存（可重建） |
 | `output/` | 报告、图、指标 JSON、预测 CSV |
@@ -212,9 +217,9 @@ python live/live_server.py --port 8765
 
 `python run_frictions.py`（约 30 秒；读 `data/full_prices.csv` 与 `data/xs2_cache.pkl`）：
 
-- **口径**：Q5 多头（Ridge α=30、14 因子、预测前 20% 等权，约 120 只），信号在月末收盘生成、**下一交易日开盘成交**（T+1），月度调仓。
+- **口径**：Q5 多头（Ridge α=30、14 因子、预测前 20% 等权，约 120 只），信号在月末收盘生成、**下一交易日开盘成交**（T+1），月度调仓。仓位级模拟只结算已满月的 **94 个完整持有月**：信号 2019-01-31 至 2026-10-30，持有 2019-02 至 2026-11，收益日 2019-03-01 至 2026-12-01（`frictions_metrics.json` 的 `n_months=94`、`n_signals=95`、`window` 字段有完整说明）。
 - **费用与约束**：100 股整手；佣金万 2.5（每笔最低 5 元，双边）；印花税仅卖出（2023-08-28 前 0.1%、之后 0.05%）；过户费双边（2022-04-29 前 0.002%、之后 0.001%）；滑点单边 5bp；平方根冲击 0.1×60 日 σ×√(委托额/20 日日均成交额)；涨跌停（开盘价触及涨停不能买、跌停不能卖；主板 10%、创业板 2020-08-24 起 20%、科创板 20%）；停牌不能交易、持仓按最近收盘价估值；现金无息。
-- **结果**（样本外 95 个月；年化摩擦成本=总成本/平均资金/(月数/12)）：
+- **结果**（94 个完整持有月；年化摩擦成本=总成本/平均资金/(月数/12)）：
 
 | 口径 | 年化收益 | 年化波动 | Sharpe | 最大回撤 | 年化摩擦成本 |
 | --- | --- | --- | --- | --- | --- |
@@ -226,7 +231,19 @@ python live/live_server.py --port 8765
 | 精细 1 亿 | +27.32% | +29.12% | 0.98 | -27.3% | 1.23% |
 
 - **成本分解（年化，占平均资金）**：10 万：佣金 1.70%（最低 5 元/笔对小单很伤）+ 印花 0.12% + 滑点 0.14% = 1.98%；100 万：佣金 0.30% + 印花 0.36% + 滑点 0.50% + 冲击 0.02% = 1.19%；1000 万：0.04% + 0.39% + 0.53% + 0.08% = 1.06%；1 亿：0.03% + 0.39% + 0.54% + **0.27% 冲击** = 1.23%。
-- **成交约束**：10 万资金月均只能持有约 25 只（目标约 120 只）、平均现金 82.8%，整手买不起是主要拖累；100 万月均 118 只、现金 13.1%；1000 万 / 1 亿月均 122.7 只、现金 1.5% / 0.5%。各规模涨停未买入约 85 次、跌停未卖出 23–67 次、停牌约 6 次（95 个月合计）。
+- **成交约束**：10 万资金月均只能持有约 25 只（目标约 120 只）、平均现金 82.8%，整手买不起是主要拖累；100 万月均 118 只、现金 13.1%；1000 万 / 1 亿月均 122.7 只、现金 1.5% / 0.5%。各规模涨停未买入约 85 次、跌停未卖出 23–67 次、停牌约 6 次（94 个完整持有月合计）。
+- **94 vs 95 个月（口径对齐）**：xs2 / xs3 / 数据动画的月度因子面板最后一个预测月是信号 2026-11-30，它的「次月收益」在数据里只取到末日 2026-12-14（10 个交易日），是部分月，所以 xs2/xs3/动画为 95 个预测月、其中第 95 个不满月；摩擦回测只结算已满月的 94 个月（信号 2019-01 至 2026-10）。该部分月 Q5 毛收益为负：Ridge 固定 α=30 −1.45%、HGB 固定参数 −2.87%、等权 −0.38%。用 `src/window_alignment.py`（与 `run_xs3.py` 相同评估逻辑，月末收盘收益、10bp/边×换手）对齐后：
+
+| 模型 | 95 月 IC (t) | 95 月年化 | 95 月 Sharpe | 94 月 IC (t) | 94 月年化 | 94 月 Sharpe | 94 月最大回撤 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Ridge 固定 α=30 | +0.0052 (0.51) | 25.19% | 1.00 | +0.0067 (0.66) | 25.74% | 1.02 | −28.1% |
+| Ridge 净化 CV 选 α | +0.0051 (0.50) | 25.31% | 1.01 | +0.0066 (0.64) | 25.86% | 1.02 | −28.2% |
+| HGB 固定参数 | −0.0053 (−0.48) | 25.91% | 0.99 | −0.0037 (−0.34) | 26.70% | 1.01 | −32.9% |
+| HGB 每 12 月 CV 选参 | −0.0087 (−0.77) | 25.84% | 0.98 | −0.0074 (−0.65) | 26.55% | 1.00 | −30.6% |
+| 集成（Ridge CV + HGB CV） | −0.0021 (−0.18) | 25.05% | 0.97 | −0.0005 (−0.04) | 25.73% | 0.99 | −31.1% |
+| 等权基准 800 只 | — | 21.62% | 1.08 | — | 21.90% | 1.09 | −21.0% |
+
+  结论不变：IC 仍远不显著（|t|<0.7），等权 Sharpe 仍最高。对齐结果在 `output/window_alignment.json`（含 `w95` / `w94` 的 IC、t、IR、命中率、绩效、r2、`eq_final`、`last_net`）。
 - **ETF 轮动摩擦敏感性**（目标三原型，2019-02 至 2026-12 月）：原型单边 5bp 年化 +15.63%、Sharpe 0.96、最大回撤 -20.8%；精细口径（佣金万 1、最低 5 元 + 2bp 滑点 + 折溢价）在 100 万资金下：折溢价 0/5/10/20bp → +15.70% / +15.51% / +15.33% / +14.96%。10 万/100 万/1000 万/1 亿在 10bp 折溢价下均为 +15.33%（ETF 只建模折溢价，未建模二级市场冲击；真实差异主要在流动性与规模）。
 - **产物**：`output/frictions_report.html`、`frictions_metrics.json`、`frictions_01_equity.svg` … `frictions_04_etf_prem.svg`。
 - **限制**：涨跌停用开盘价对昨收近似判断，未单独处理 ST（5%）与新股无涨跌幅限制日期；volume 单位未在源数据标注，冲击用 volume×close 作成交额代理；ETF 只有日线收盘价，按月末收盘换仓，略偏乐观。
@@ -259,23 +276,24 @@ python live/live_server.py --port 8765
 
 ## 静态网站（site/）
 
-`python src/build_site.py` 把已有产物组装成一个**内容优先、版式克制**的静态站点：白底单栏正文、纯文档样式、无图片缩略图、无卡片网格、无外部 CDN。输出到 `site/`（约 2.5 MB，11 个文件，已入库）：
+`python src/build_site.py` 把已有产物组装成一个**内容优先、版式克制**的静态站点：白底单栏正文、纯文档样式、无图片缩略图、无卡片网格、无外部 CDN。输出到 `site/`（约 2.5 MB，12 个文件，已入库）：
 
 | 页面 | 内容 |
 |---|---|
-| `site/index.html` | 首页 = 研究简报：一句话结论；1 关键发现（7 条）；2 八组实验总览表；3 实验细节（3.1 方向与波动率、3.2 截面 xs2/xs3、3.3 风险仪表盘、3.4 交易摩擦、3.5 ETF 轮动，各附结果表）；4 14 因子表（定义 + xs2 IC + 近 6 个月 IC）；5 常见误读 7 问；6 边界；7 报告索引；8 复现 |
-| `site/methods.html` | 数据与方法：数据来源表；数据文件与产物；股票池与行业；因子定义、公式与中性化；样本外设计与成本口径；模型与调参（Ridge、手写 GBDT、sklearn HGB 6 组网格、净化 CV、集成）；名词速查 18 条；限制 6 条；已知勘误；复现命令与产物 |
+| `site/index.html` | 首页 = 研究简报：一句话结论；1 关键发现（7 条）；2 八组实验总览表；3 实验细节（3.1 方向与波动率、3.2 截面 xs2/xs3、3.3 风险仪表盘、3.4 交易摩擦（含 94 vs 95 个月口径对照表）、3.5 ETF 轮动，各附结果表）；4 14 因子表（定义 + xs2 IC + 近 6 个月 IC）；5 常见误读 7 问；6 边界；7 报告索引（含实盘落地页）；8 复现 |
+| `site/methods.html` | 数据与方法：数据来源表；数据文件与产物；股票池与行业；因子定义、公式与中性化；样本外设计与成本口径；模型与调参（Ridge、手写 GBDT、sklearn HGB 6 组网格、净化 CV、集成）；名词速查 18 条；限制 6 条；已知勘误（含 94 vs 95 个月口径对齐）；复现命令与产物（含 `src/window_alignment.py`） |
+| `site/real_trading.html` | 目标三 · 实盘落地方案摘要（内容源自 `docs/real_trading_plan.md`）：三个目标定位；方案 A ETF 动量轮动规则与回测表、局限、为什么适合起步；执行清单 5 条；风险叠加模块（波动率目标/回撤熔断/相关性合并/季度复核，均标注为建议、未回测）；方案 B（指增/量化私募/FOF）与 C（半自动与定投）；数据源对比表；交易接口对比表；合规提示；落地路线与合理预期；7 条仍待人工确认的空白点 |
 | `site/data_story.html` | 整体数据动画（原样拷贝 `output/data_story.html`，右上角注入「← 返回首页」） |
 | `site/xs3_report.html`、`frictions_report.html`、`xs2_report.html`、`risk_report.html`、`etf_rotation.html` | 五份主报告（单文件自包含，右下角注入返回首页） |
 | `site/cross_section_report.html`、`report.html` | 初版 260 只截面报告、第一版波动率报告（归档） |
-| `site/assets/site.css` | 首页与方法页共用的一份小样式表（约 4 KB） |
+| `site/assets/site.css` | 首页、方法页与实盘落地页共用的一份小样式表（约 4 KB） |
 
-- **构建**：`python src/build_site.py`。每次运行会先清空并重建 `site/`；它读取 `output/data_story.html` 与 7 份 `output/*_report.html`（不再依赖缩略图），所以**先跑数据动画与各报告脚本，再跑 build_site**。首页与方法页的 HTML 与 CSS 写在 `src/build_site.py` 的 `CSS` / `INDEX` / `METHODS` 里。
+- **构建**：`python src/build_site.py`。每次运行会先清空并重建 `site/`；它读取 `output/data_story.html`、7 份 `output/*_report.html` 与 `output/window_alignment.json`（94/95 口径对照表的数据源），所以**先跑数据动画、各报告与口径对齐脚本（`src/window_alignment.py`），再跑 build_site**。三张自写页面的 HTML 与 CSS 写在 `src/build_site.py` 的 `CSS` / `INDEX` / `METHODS` / `REAL_TRADING` 里，对照表由 `alignment_table()` 从 `window_alignment.json` 动态渲染。
 - **预览**：`python -m http.server 8770 --directory site`，浏览器打开 `http://127.0.0.1:8770/`；页面全部用相对链接，直接双击 `site/index.html` 也能离线打开（数据动画的字体与脚本全部内嵌，不联网）。
 - **托管**：把 `site/` 整个目录上传到任意静态托管即可（GitHub Pages 可把 `site/` 作为发布目录；对象存储开静态网站首页设为 `index.html`）。所有链接都是相对路径，无服务端依赖。
 - **返回首页胶囊**：注入在报告 `</body>` 前固定定位（浅色报告右下角深色胶囊；深色数据动画右上角玻璃胶囊），不影响报告原有内容；注入样式用 `ql-back` 类名隔离。
 - **维护提示**：报告或动画内容更新后重跑 `python src/build_site.py` 即可同步；`site/` 是生成物，不建议手动改 `site/*.html`（会被下一次构建覆盖），改 `src/build_site.py` 或对应报告脚本。
-- **验证记录**（Edge headless，本机 2026-12-14，简化版）：1280 宽下首页（约 8678 px）与方法页（约 8020 px）逐段截图核对，标题、关键发现、实验总览宽表、实验细节各表、因子表、FAQ、名词表、限制、勘误、报告索引、复现与页脚均正常；≥1000 px 视口下宽表向两侧扩展以容纳 9–11 列，窄视口横向滚动；锚点与相对链接脚本校验通过（index：13 个 id / 44 条链接；methods：10 个 id / 17 条链接，无失效）；8 份注入页均带返回胶囊；本地 8770 服务下 `/`、`/methods.html`、`/data_story.html`、`/xs3_report.html` 均为 HTTP 200。
+- **验证记录**（Edge headless，本机 2026-12-14，填补人工确认项之后）：1280 宽下首页、方法页、实盘落地页与重跑后的 `frictions_report.html` 逐段截图核对——首页 3.4 的 94/95 口径对照表 9 列完整可见、风险仪表盘 9 列完整可见；实盘落地页 10 个章节与全部表格版式正常；页面无失效锚点或相对链接（脚本校验：index 13 个 id / 51 条链接、methods 10 个 id / 18 条链接、real_trading 10 个 id / 25 条链接，全部通过）；8 份注入页均带返回胶囊；本地 8770 服务下 `/`、`/methods.html`、`/real_trading.html`、`/data_story.html`、`/xs3_report.html` 均 HTTP 200。
 
 ## 输出
 
@@ -291,8 +309,9 @@ python live/live_server.py --port 8765
 - `output/risk_report.html`、`risk_metrics.json`、`risk_01_vol.svg` … `risk_04_corr.svg`：风险工具包输出。
 - `output/xs2_report.html`、`xs2_metrics.json`、`xs2_01_ic_heatmap.svg` … `xs2_05_model.svg`：升级版截面输出。
 - `output/etf_rotation.html`、`etf_rotation.json`、`etf_01_equity.svg`、`etf_02_drawdown.svg`：ETF 轮动原型输出。
+- `output/window_alignment.json`：94/95 个月口径对齐数字（`w95` / `w94` 两套 IC、t、IR、命中率、绩效、r2、`eq_final`、`last_net`）。
 - `output/data_story.html`、`story_metrics.json`、`preview_story.gif`：整体数据动画（交互回放、复核数字、离线预览）。
-- `site/`：静态网站（首页 `index.html`、方法页 `methods.html`、数据动画、7 份报告、`assets/site.css`；11 个文件，约 2.5 MB），由 `src/build_site.py` 生成并入库。
+- `site/`：静态网站（首页 `index.html`、方法页 `methods.html`、实盘落地页 `real_trading.html`、数据动画、7 份报告、`assets/site.css`；12 个文件，约 2.5 MB），由 `src/build_site.py` 生成并入库。
 - 实时面板运行时无静态产物，状态在内存；`output/live_server.log` 为服务日志。
 
 ## 数据与已知限制
@@ -309,4 +328,7 @@ python live/live_server.py --port 8765
   2026-12 时点市值前 800（含 2020 年后上市的次新股，其更早历史为空）；仍存在幸存者
   偏差、时点偏差与未计税费/冲击成本的问题；GBDT 为手写近似实现。
 - 已知勘误（xs2）：旧版训练矩阵实际为 15 列（14 个命名因子 + 标准化市值残差 `size`），「最新权重」表把 `size` 的系数误标为 `ind_mom`；xs2 的 IC/绩效数字保留为旧口径，修正后的 14 因子口径见 `run_xs3.py` 与 `xs3_report.html`。
+- 已知口径差（94 vs 95 个月）：xs2/xs3/数据动画 95 个预测月的最后一个月（信号 2026-11-30）次月收益只到 2026-12-14，是部分月；摩擦回测只结算已满月的 94 个持有月。用 `src/window_alignment.py` 对齐后结论不变（见上文「交易摩擦细化」与 `output/window_alignment.json`）。
+- 幸存者/时点偏差只能披露不能消除：universe、市值、行业均为 2026-12 时点快照，回测结果可能优于真实可投资组合；本站不提供实时点历史数据库。
+- 实盘落地方案中的风险叠加模块（波动率目标、回撤熔断、相关性合并）与「长期年化 5–10%、回撤 15–25%」预期是方案建议，尚未在本站回测中验证；程序化交易接口开通、报备与资金决策需人工确认。
 - 实时面板（`live/`）仍是旧版 7 因子（260 只池），与 xs2/xs3 的 14 因子 800 只口径不同；面板定位只是盘中展示，不参与回测。

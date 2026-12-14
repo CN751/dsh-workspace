@@ -81,6 +81,7 @@ footer p{margin:8px 0 0;max-width:820px;line-height:1.75}
       <a href="#experiments">实验总览</a>
       <a href="#factors">因子表</a>
       <a href="methods.html">数据与方法</a>
+      <a href="real_trading.html">实盘落地</a>
       <a href="data_story.html">数据动画</a>
     </nav>
   </div>
@@ -91,9 +92,10 @@ footer p{margin:8px 0 0;max-width:820px;line-height:1.75}
   <div class="title">
     <div class="kicker">Research Brief · 真实数据 · 可复现</div>
     <h1>A 股量化实验简报：哪些能被预测，哪些不能</h1>
-    <p class="dek">八组实验与可视化回答同一个问题——在真实日线数据里，<strong>方向、波动率、截面选股、交易摩擦、风险预算</strong>各自有多少可预测性？下面每一张表里的数字，都来自仓库内一条可以直接重跑的命令。</p>
+    <p class="dek">八组实验、一段可回放的数据动画与一份实盘落地方案，回答同一个问题——在真实日线数据里，<strong>方向、波动率、截面选股、交易摩擦、风险预算</strong>各自有多少可预测性？下面每一张表里的数字，都来自仓库内一条可以直接重跑的命令。</p>
     <div class="meta">
-      <span>样本外：2019-01 至 2026-11（月度）／2020-01 起（日频）</span>
+      <span>样本外：2019-01 至 2026-11（95 个预测月，末月为部分月）／2020-01 起（日频）</span>
+      <span>摩擦回测：94 个完整持有月</span>
       <span>数据更新至 2026-12-14</span>
       <span>非投资建议</span>
     </div>
@@ -112,6 +114,7 @@ footer p{margin:8px 0 0;max-width:820px;line-height:1.75}
         <li><a href="#limits">边界</a></li>
         <li><a href="#reports">报告索引</a></li>
         <li><a href="#repro">复现</a></li>
+        <li><a href="real_trading.html">实盘落地方案（独立页）</a></li>
       </ol>
     </div>
   </div>
@@ -142,12 +145,12 @@ footer p{margin:8px 0 0;max-width:820px;line-height:1.75}
       <tr><td class="num">4</td><td class="nowrap">xs3 模型生产化</td><td>sklearn HGB + 净化时序 CV 调参能更好吗？</td><td>同上，95 个月；6 组 HGB 网格、6 个 Ridge α；3 折净化 CV</td><td>所有模型 |t|&lt;0.8；Ridge CV IC +0.0051、HGB CV −0.0087；Q5 年化 25.2–25.9%；Sharpe 仍是等权最高</td><td><a href="xs3_report.html">xs3_report.html</a></td></tr>
       <tr><td class="num">5</td><td class="nowrap">风险工具包</td><td>现在风险多大？该拿多少仓位？</td><td>4 指数 + 基金；as of 2026-12-14</td><td>沪深300 GARCH 年化波动 17.0%、近三年 66.7% 分位；20 日 90% 区间 3685–4341；1 日 95% VaR −1.98%；15% 目标仓位 88%</td><td><a href="risk_report.html">risk_report.html</a></td></tr>
       <tr><td class="num">6</td><td class="nowrap">ETF 轮动原型</td><td>不预测、低换手能否改善持有体验？</td><td>5 只 ETF；新浪日线 2019-02 起；81 个月；5bp/边</td><td>年化 15.63%、Sharpe 0.96、回撤 −20.8%；沪深300ETF 1.55%／−39.8%；最新持国债ETF 100%</td><td><a href="etf_rotation.html">etf_rotation.html</a></td></tr>
-      <tr><td class="num">7</td><td class="nowrap">交易摩擦细化</td><td>费用、整手、冲击吃掉多少？</td><td>同口径 Q5 信号；94 个月（2019-03 至 2026-12）；10 万 / 100 万 / 1000 万 / 1 亿</td><td>年化 5.86% / 25.57% / 27.32% / 27.32%；零摩擦理想 27.26%；ETF 折溢价敏感性小</td><td><a href="frictions_report.html">frictions_report.html</a></td></tr>
-      <tr><td class="num">8</td><td class="nowrap">数据动画</td><td>这一切同时发生时是什么样子？</td><td>800 只 × 107 个月（2018-01 至 2026-11），暖场 12 个月，样本外 95 个月</td><td>终点净值：Q5 HGB 6.17×、Q5 Ridge 5.92×、等权 4.71×、中位个股复利 0.99×</td><td><a href="data_story.html">data_story.html</a></td></tr>
+      <tr><td class="num">7</td><td class="nowrap">交易摩擦细化</td><td>费用、整手、冲击吃掉多少？</td><td>同口径 Q5 信号；94 个完整持有月（信号 2019-01 至 2026-10，收益 2019-02 至 2026-11）；10 万 / 100 万 / 1000 万 / 1 亿</td><td>年化 5.86% / 25.57% / 27.32% / 27.32%；零摩擦理想 27.26%；ETF 折溢价敏感性小</td><td><a href="frictions_report.html">frictions_report.html</a></td></tr>
+      <tr><td class="num">8</td><td class="nowrap">数据动画</td><td>这一切同时发生时是什么样子？</td><td>800 只 × 107 个月（2018-01 至 2026-11），暖场 12 个月，样本外 95 个月（第 95 月为 2026-12 部分月）</td><td>终点净值：Q5 HGB 6.17×、Q5 Ridge 5.92×、等权 4.71×、中位个股复利 0.99×</td><td><a href="data_story.html">data_story.html</a></td></tr>
     </tbody>
   </table>
   </div>
-  <p class="tnote">注：xs2 为旧 15 列口径的结果，详见 <a href="methods.html#errata">数据与方法 · 勘误</a>；xs3 与数据动画使用修正后的 14 因子口径。各报告日期与口径略有差异，无法直接跨表比较净值。</p>
+  <p class="tnote">注：xs2 为旧 15 列口径的结果，详见 <a href="methods.html#errata">数据与方法 · 勘误</a>；xs3 与数据动画使用修正后的 14 因子口径。各报告日期与口径略有差异，无法直接跨表比较净值。实验 7 与实验 3/4/8 的月份数差 1：95 个预测月里的第 95 个（信号 2026-11-30）次月只到 2026-12-14，未满月、无法结算，故摩擦回测为 94 个完整持有月；两套口径的对照见 3.4。</p>
 
   <h2 id="detail"><span class="no">03</span>实验细节</h2>
 
@@ -219,7 +222,7 @@ footer p{margin:8px 0 0;max-width:820px;line-height:1.75}
   <p class="tnote">20 日 90% 区间是波动范围，不是价格预测；GARCH 假设波动会均值回归、收益近似正态，遇到跳空与厚尾时实际越界频率会高于名义的 10%。初版报告（更长的估计窗口）给出的同日区间是 3687–4338，量级一致。</p>
 
   <h3 id="exp-frictions">3.4 交易摩擦细化：资金规模比模型更重要</h3>
-  <p>用与 xs2 同口径的 Q5 Ridge 信号（14 个命名因子、α=30、预测前 20% 等权），在 94 个月（2019-03 至 2026-12）里逐笔模拟：{100 股整手、T+1 开盘价成交、佣金万 2.5（每笔最低 5 元）、印花税（卖出；2023-08-28 前 0.1%、之后 0.05%）、过户费（2022-04-29 前 0.002%、之后 0.001%，双边）、单边 5bp 滑点、平方根冲击、涨跌停/停牌限制、现金无息}。</p>
+  <p>用与 xs2 同口径的 Q5 Ridge 信号（14 个命名因子、α=30、预测前 20% 等权），在 <strong>94 个完整持有月</strong>（信号 2019-01-31 至 2026-10-30，持有 2019-02 至 2026-11，收益日 2019-03-01 至 2026-12-01）里逐笔模拟：{100 股整手、T+1 开盘价成交、佣金万 2.5（每笔最低 5 元）、印花税（卖出；2023-08-28 前 0.1%、之后 0.05%）、过户费（2022-04-29 前 0.002%、之后 0.001%，双边）、单边 5bp 滑点、平方根冲击、涨跌停/停牌限制、现金无息}。</p>
   <div class="tablewrap">
   <table>
     <thead><tr><th>资金规模</th><th class="num">年化收益</th><th class="num">年化波动</th><th class="num">Sharpe</th><th class="num">最大回撤</th><th class="num">年化摩擦成本</th><th class="num">佣金</th><th class="num">印花税</th><th class="num">滑点</th><th class="num">冲击</th><th class="num">平均现金</th></tr></thead>
@@ -233,6 +236,22 @@ footer p{margin:8px 0 0;max-width:820px;line-height:1.75}
     </tbody>
   </table>
   </div>
+  <p class="tnote"><strong>为什么是 94 而不是 95 个月？</strong>xs2 / xs3 / 数据动画有 95 个样本外预测月（信号 2019-01-31 至 2026-11-30），第 95 个信号 2026-11-30 的「次月收益」只取到数据末日 2026-12-14（10 个交易日），是一个<strong>部分月</strong>（该月 Q5 毛收益为负：Ridge 固定 α=30 −1.45%、HGB 固定参数 −2.87%、等权 −0.38%）；仓位级摩擦模拟只结算已满月的 94 个持有月。所以 94 与 95 不是矛盾，而是截止口径不同。把 xs2/xs3 的评估逻辑同样截到 94 个完整月后（脚本 <code>src/window_alignment.py</code>，结果 <code>output/window_alignment.json</code>），数字变化如下——结论不变：IC 仍远不显著，等权 Sharpe 仍最高。</p>
+    <div class="tablewrap">
+  <table>
+    <thead><tr><th rowspan="2">模型</th><th colspan="4" style="text-align:center">95 个预测月（含 2026-12 部分月）</th><th colspan="4" style="text-align:center">94 个完整月（对齐摩擦回测）</th></tr><tr><th class="num">平均月 IC (t)</th><th class="num">年化收益</th><th class="num">Sharpe</th><th class="num">最大回撤</th><th class="num">平均月 IC (t)</th><th class="num">年化收益</th><th class="num">Sharpe</th><th class="num">最大回撤</th></tr></thead>
+    <tbody>
+      <tr><td>Ridge 固定 α=30</td><td class="num">+0.0052 (t +0.51)</td><td class="num">25.19%</td><td class="num">1.00</td><td class="num">-28.1%</td><td class="num">+0.0067 (t +0.66)</td><td class="num">25.74%</td><td class="num">1.02</td><td class="num">-28.1%</td></tr>
+      <tr><td>Ridge 净化 CV 选 α</td><td class="num">+0.0051 (t +0.50)</td><td class="num">25.31%</td><td class="num">1.01</td><td class="num">-28.2%</td><td class="num">+0.0066 (t +0.64)</td><td class="num">25.86%</td><td class="num">1.02</td><td class="num">-28.2%</td></tr>
+      <tr><td>HGB 固定参数</td><td class="num">-0.0053 (t -0.48)</td><td class="num">25.91%</td><td class="num">0.99</td><td class="num">-32.9%</td><td class="num">-0.0037 (t -0.34)</td><td class="num">26.70%</td><td class="num">1.01</td><td class="num">-32.9%</td></tr>
+      <tr><td>HGB 每 12 月 CV 选参</td><td class="num">-0.0087 (t -0.77)</td><td class="num">25.84%</td><td class="num">0.98</td><td class="num">-30.6%</td><td class="num">-0.0074 (t -0.65)</td><td class="num">26.55%</td><td class="num">1.00</td><td class="num">-30.6%</td></tr>
+      <tr><td>集成（Ridge CV + HGB CV）</td><td class="num">-0.0021 (t -0.18)</td><td class="num">25.05%</td><td class="num">0.97</td><td class="num">-31.1%</td><td class="num">-0.0005 (t -0.04)</td><td class="num">25.73%</td><td class="num">0.99</td><td class="num">-31.1%</td></tr>
+      <tr><td><strong>等权基准 800 只</strong></td><td class="num">—</td><td class="num">21.62%</td><td class="num">1.08</td><td class="num">-21.0%</td><td class="num">—</td><td class="num">21.90%</td><td class="num">1.09</td><td class="num">-21.0%</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="tnote">95 个月窗口：信号 2019-01-31 至 2026-11-30，末月收益只到 2026-12-14；94 个月窗口：信号 2019-01-31 至 2026-10-30，持有 2019-02 至 2026-11。Q5 = 每月预测前 20% 等权、10bp/边×换手、月末收盘价计算收益（不含整手/冲击/税费，后者见上表逐笔模拟）。两窗口的差异只来自剔除部分月，不是模型变了。来源：<code>output/window_alignment.json</code>。</p>
+
   <p>几个细节：</p>
   <ul>
     <li><strong>小资金不是「更灵活」，是被整手约束锁死。</strong>10 万账户平均 82.8% 的资产是现金，9,222 次下单因一手都买不起而被跳过；它的波动只有 5.5%、Sharpe 1.06 看似最高，实际是「大部分钱没投出去」的类现金结果，年化只有 5.86%。</li>
@@ -254,7 +273,7 @@ footer p{margin:8px 0 0;max-width:820px;line-height:1.75}
     </tbody>
   </table>
   </div>
-  <p class="tnote">最新一期（2026-12-14）持仓为国债ETF 100%。局限：单一区间、无独立样本外；参数（12 月动量、前 2 名、200 日线过滤、国债兜底）是常见设定而非搜索所得，但同一区间 top-1 的年化会更高（约 23%）——选择 top-2 出于分散而非最优；ETF 日线未计分红、股息税与折溢价微观结构。详细实盘落地框架（数据接口、风控、合规、路线）见仓库 <code>quant-lab/docs/real_trading_plan.md</code>。</p>
+  <p class="tnote">最新一期（2026-12-14）持仓为国债ETF 100%。局限：单一区间、无独立样本外；参数（12 月动量、前 2 名、200 日线过滤、国债兜底）是常见设定而非搜索所得，但同一区间 top-1 的年化会更高（约 23%）——选择 top-2 出于分散而非最优；ETF 日线未计分红、股息税与折溢价微观结构。实盘落地摘要（规则、执行清单、风险叠加、数据与交易接口对比、合规、路线与预期）见 <a href="real_trading.html">实盘落地方案</a>，完整版本在仓库 <code>quant-lab/docs/real_trading_plan.md</code>。</p>
 
   <h2 id="factors"><span class="no">04</span>14 个因子表</h2>
   <p>月度截面因子先做 2.5% 缩尾与横截面 z-score，再对「行业哑变量 + log 市值」做 OLS 残差化并重新标准化。下表给出定义、xs2 样本外 95 个月的单因子平均 IC，以及数据动画里最近 6 个月（2026-06 至 2026-11）的平均月度 IC：</p>
@@ -296,7 +315,7 @@ footer p{margin:8px 0 0;max-width:820px;line-height:1.75}
     <dt>10 万账户 Sharpe 1.06 比 1000 万的 0.98 还高，小资金更优？</dt>
     <dd>那是 82.8% 资金买不起整手而闲置后的结果：年化 5.86%、波动 5.5%，本质是类现金。它描述的是约束下的实际结果，不是策略本身的优势。</dd>
     <dt>ETF 轮动年化 15.6%，是不是可以直接实盘？</dt>
-    <dd>它是 2019-2026 单一区间、常见参数的原型，没有独立样本外；未建模 ETF 折溢价、流动性、分红税与申赎微观结构；规则本身也不同程度看过同一段历史。适合作为「低换手实盘原型 + 风控框架」的起点，需要纸面交易与更长样本外验证。</dd>
+    <dd>它是 2019-2026 单一区间、常见参数的原型，没有独立样本外；未建模 ETF 折溢价、流动性、分红税与申赎微观结构；规则本身也不同程度看过同一段历史。适合作为「低换手实盘原型 + 风控框架」的起点，需要纸面交易与更长样本外验证。具体执行清单、风险叠加与替代方案（方案 B/C）见 <a href="real_trading.html">实盘落地方案</a>。</dd>
   </dl>
 
   <h2 id="limits"><span class="no">06</span>边界</h2>
@@ -315,12 +334,13 @@ footer p{margin:8px 0 0;max-width:820px;line-height:1.75}
     <li><a href="frictions_report.html">frictions_report.html</a> <span class="d">— 目标五 · 交易摩擦：四个资金规模的仓位级回测、成本分解、ETF 折溢价敏感性</span></li>
     <li><a href="risk_report.html">risk_report.html</a> <span class="d">— 目标一 · 风险工具包：GARCH 波动与区间、回撤、滚动相关、VaR/ES、15% 目标仓位</span></li>
     <li><a href="etf_rotation.html">etf_rotation.html</a> <span class="d">— 目标三 · ETF 动量轮动原型与实盘落地方案摘要</span></li>
+    <li><a href="real_trading.html">real_trading.html</a> <span class="d">— 目标三 · 实盘落地方案：ETF 轮动规则与执行清单、风险叠加模块、方案 A/B/C、数据源与交易接口对比、合规、落地路线与预期、待人工确认</span></li>
     <li><a href="data_story.html">data_story.html</a> <span class="d">— 整体数据动画：800 只 × 107 个月可回放，含星图、净值竞速、IC 与因子风向、10 条自动批注</span></li>
     <li><a href="cross_section_report.html">cross_section_report.html</a> <span class="d">— 初版截面（260 只 × 7 因子，未复权，70 个样本外月；归档）</span></li>
     <li><a href="report.html">report.html</a> <span class="d">— 第一版：沪深300 方向/波动率、相关性、20 日区间（归档）</span></li>
     <li><a href="methods.html">methods.html</a> <span class="d">— 数据与方法：来源、数据文件、因子公式、样本外设计、模型与调参、名词速查、限制、勘误、复现命令</span></li>
   </ol>
-  <p class="small">目标三的完整实盘落地方案（数据接口对比、替代方法、风控、合规与路线）在仓库 <code>quant-lab/docs/real_trading_plan.md</code>，不随站点发布。</p>
+  <p class="small">目标三的实盘落地摘要已上站：<a href="real_trading.html">real_trading.html</a>；更细的尽调清单、接口说明与合规提示见仓库 <code>quant-lab/docs/real_trading_plan.md</code>。</p>
 
   <h2 id="repro"><span class="no">08</span>复现</h2>
   <p>静态站点本身只是生成物。数据抓取与模型结果由仓库脚本产生，全部命令在 <code>quant-lab/</code> 下执行：</p>
@@ -328,9 +348,12 @@ footer p{margin:8px 0 0;max-width:820px;line-height:1.75}
 python src/build_story.py
 python src/build_site.py
 
+rem 口径对齐：95 个预测月 vs 94 个完整持有月（约 4 秒，输出 output/window_alignment.json）
+set PYTHONPATH=.libs &amp;&amp; python src/window_alignment.py
+
 rem 本地预览（或直接双击 site/index.html）
 python -m http.server 8770 --directory site</code></pre>
-  <p>完整实验命令（run_all / run_cross_section / run_risk / run_xs2 / run_etf_rotation / run_frictions / run_xs3）见 <a href="methods.html#repro">数据与方法 · 复现</a>。</p>
+  <p>完整实验命令（run_all / run_cross_section / run_risk / run_xs2 / run_etf_rotation / run_frictions / run_xs3 / window_alignment）见 <a href="methods.html#repro">数据与方法 · 复现</a>。</p>
 </div>
 </main>
 
@@ -338,7 +361,7 @@ python -m http.server 8770 --directory site</code></pre>
   <div class="wrap wide">
     <div class="row">
       <div>quant-lab · A 股真实数据实验简报</div>
-      <div><a href="methods.html">数据与方法</a> · <a href="data_story.html">数据动画</a> · <a href="#reports">报告索引</a></div>
+      <div><a href="methods.html">数据与方法</a> · <a href="real_trading.html">实盘落地</a> · <a href="data_story.html">数据动画</a> · <a href="#reports">报告索引</a></div>
     </div>
     <p>全部内容为历史数据的统计实验记录，不构成投资建议。价格方向不可可靠预测；回测存在幸存者偏差、时点偏差与执行近似，历史表现不代表未来。数字来源：<code>quant-lab/output/*_metrics.json</code> 与各报告脚本，更新于 2026-12-14。</p>
   </div>
