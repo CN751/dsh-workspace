@@ -8,3 +8,10 @@ Thumbs.db
 desktop.ini
 
 *.log
+
+# local-plugins/dsh-repo-memory is an independent public repository
+# (origin: https://github.com/CN751/dsh-repo-memory). It keeps its own history
+# and is versioned upstream, so the workspace snapshot must not absorb or
+# duplicate its files; ignore the embedded checkout instead.
+# To pin a version here, add it as a submodule rather than committing its files.
+local-plugins/dsh-repo-memory/
