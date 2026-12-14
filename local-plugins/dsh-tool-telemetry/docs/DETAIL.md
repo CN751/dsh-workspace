@@ -2,7 +2,7 @@
 
 ## Data source
 
-The plugin registers three tools and, at call time, asks the host for the optional `sessionQuery` service (`ctx.get('sessionQuery')`). If that service is missing, each tool returns a one-line explanation instead of failing registration, so the plugin can be installed on profiles without the session-search bundle.
+The plugin registers four tools and, at call time, asks the host for the optional `sessionQuery` service (`ctx.get('sessionQuery')`). If that service is missing, each tool returns a one-line explanation instead of failing registration, so the plugin can be installed on profiles without the session-search bundle.
 
 Calls used:
 
@@ -49,15 +49,26 @@ Items are sorted high → medium → low, then by size. All thresholds are tool 
 
 ## Files
 
-- `index.js` — service lookup, session selection, tool definitions (`tool_telemetry`, `telemetry_session`, `telemetry_outliers`), soft error handling.
+- `index.js` — service lookup, session selection, tool definitions (`tool_telemetry`, `telemetry_session`, `telemetry_outliers`, `telemetry_plugins`), soft error handling.
 - `lib/stats.js` — `collectSession()` (one pass over events) and token helpers.
 - `lib/agg.js` — `aggregate()` (cross-session merge, latency percentiles, payload rankings) and `detectOutliers()`.
 - `lib/render.js` — aligned text tables and section renderers; `lib/format.js` — number/time/table helpers.
+- `lib/attribution.js` — owner inference for `telemetry_plugins`: MCP names map to their server; other tools map to the single installed bundle whose source declares them (cached 10 min, `DSH_TOOL_TELEMETRY_PROFILE` overrides the profile root).
 - `test/` — unit tests plus synthetic `SessionEventMap`-shaped fixtures; `scripts/verify-plugin.mjs` — end-to-end registration with a fake Cordis context.
 
 ## Privacy and cost
 
 The tools read local session logs, which contain the conversation. Output is condensed to counts, sizes, durations and short argument previews; full message text is never echoed. Every call reads whole logs, so keep `sessions` small (10) for interactive use.
+
+## Owner attribution (`telemetry_plugins`)
+
+Tool calls are recorded by name only, and the registry exposes no owner, so attribution is inferred:
+
+1. `mcp__<server>__*` → `mcp:<server>`.
+2. A tool whose definition literal (`name:` + `description:` within 500 chars + `parameters:`/`inputSchema:` within 1300 + `execute(`/`output:` within 7000) appears in exactly one installed bundle → that bundle.
+3. Otherwise `core` (host-provided or unresolved).
+
+The scan reads every installed bundle under the active profile (`~/.dsh/profiles/*/node_modules/*`), skips tests/verify files, caps files at 2 MB each, and is cached for 10 minutes; `fresh:true` rescans. Ambiguity is reported as `(ambiguous)` in `map:true` output rather than silently picking one bundle.
 
 ## Extension points
 

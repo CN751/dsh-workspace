@@ -47,9 +47,9 @@ async function main() {
   const { ctx, registered } = fakeCtx({ sessionQuery: fakeQuery() })
   await apply(ctx, { defineTool: (tool) => tool })
 
-  check('registers exactly three tools', () => assert.equal(registered.length, 3))
+  check('registers exactly four tools', () => assert.equal(registered.length, 4))
   const names = registered.map((tool) => tool.name).sort()
-  check('tool names', () => assert.deepEqual(names, ['telemetry_outliers', 'telemetry_session', 'tool_telemetry']))
+  check('tool names', () => assert.deepEqual(names, ['telemetry_outliers', 'telemetry_plugins', 'telemetry_session', 'tool_telemetry']))
   const byName = Object.fromEntries(registered.map((tool) => [tool.name, tool]))
   const exec = { agent: { id: 'session-a' } }
   const run = async (name, args) => byName[name].execute(args, exec)
@@ -89,6 +89,16 @@ async function main() {
   check('telemetry_outliers honours loose thresholds', () => {
     assert.doesNotMatch(clean, /repeated identical calls/)
   })
+
+  process.env.DSH_TOOL_TELEMETRY_PROFILE = '/nonexistent-profile-for-verify'
+  const attribution = await run('telemetry_plugins', { sessions: 5, map: true })
+  check('telemetry_plugins groups calls per owner', () => {
+    assert.match(attribution, /tool attribution · 3 session\(s\)/)
+    assert.match(attribution, /0 bundle\(s\) scanned/)
+    assert.match(attribution, /core\s+6\s+1\s+/)
+    assert.match(attribution, /note: owner is inferred/)
+  })
+  delete process.env.DSH_TOOL_TELEMETRY_PROFILE
 
   const bare = fakeCtx({})
   await apply(bare.ctx, { defineTool: (tool) => tool })

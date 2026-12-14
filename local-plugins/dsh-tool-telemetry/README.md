@@ -4,13 +4,14 @@ Tool-call telemetry for [DSH](https://github.com/deepseek-ai/deepseek-harness): 
 
 ## Why
 
-A long agent session hides its own costs. A tool that fails every third time, a `read` that returns 20k characters, the same `grep` issued four times in a row, or a turn that took 40 minutes are all visible in the session log — but only if something aggregates it. This plugin reads `sessionQuery` logs (the same data `session_search` uses) and turns them into three reports:
+A long agent session hides its own costs. A tool that fails every third time, a `read` that returns 20k characters, the same `grep` issued four times in a row, or a turn that took 40 minutes are all visible in the session log — but only if something aggregates it. This plugin reads `sessionQuery` logs (the same data `session_search` uses) and turns them into four reports:
 
 | Tool | Answers |
 | --- | --- |
 | `tool_telemetry` | Which tools do I use most, which fail, how slow are they, how much context do their results cost, and how much cache am I hitting? Aggregated over the N most recent sessions. |
 | `telemetry_session` | What happened inside one session: slowest calls, largest results, errors, repeated calls, unfinished calls, token spend. Defaults to the current session. |
 | `telemetry_outliers` | Which concrete sessions contain wasted work: repeated identical calls, error clusters, oversized results, very long turns, calls that never returned. |
+| `telemetry_plugins` | Which plugin (or MCP server) owns each tool, and how much result text each owner costs — "which plugin eats my context". Owners are inferred from installed bundle sources; `map:true` prints the whole tool → owner mapping. |
 
 ## Example
 
@@ -37,6 +38,23 @@ warnings
   bash: 6 of 88 calls errored (6.8%)
   bash: average result 12.9k chars — large payloads dominate context
 ```
+
+Attribution answers the next question — who owns those calls:
+
+```text
+tool attribution · 18 session(s) · 2026-12-12 21:34 → 2026-12-14 12:34
+mapping  39 bundle(s) scanned · 19 of 28 tool(s) attributed
+
+owner                  calls  err     out  share  avg out
+---------------------  -----  ---  ------  -----  -------
+core                     519   22   1.07M  74.4%     2.1k
+@xiaoso/dsh-tool-plus    301    4  340.1k  23.6%     1.1k
+dsh-tool-telemetry         8    -   11.7k   0.8%     1.5k
+dsh-undo-savepoint         4    -   11.0k   0.8%     2.7k
+...
+```
+
+Owners are inferred: `mcp__<server>__*` goes to that server, other tools to the single installed bundle whose source declares them, and host-provided tools show as `core`. `map:true` prints the tool → bundle mapping with its evidence file.
 
 ## Install
 
@@ -71,6 +89,7 @@ Requirements:
 - "Repeated call" means byte-identical `arguments` (after JSON serialisation by the model), not semantic equivalence.
 - Latency is measured from `tool/call` to `tool/result` timestamps in the log, so it includes queueing and any approval wait.
 - Reading 50 long sessions can take several seconds; lower `sessions` for interactive use.
+- Owner attribution scans installed bundle sources once per 10 minutes (first call a few seconds); `fresh:true` rescans. Tools whose definition cannot be matched unambiguously are reported as `core`, not guessed.
 
 ## Development
 

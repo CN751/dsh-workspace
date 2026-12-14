@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Tool telemetry",
-    "description": "Reads the host's own session logs and reports how tools are actually used: call counts, error rates, latency p50/p95, argument and result sizes, token and cache-read usage, repeated identical calls, and oversized results — no instrumentation in the agent loop.",
+    "description": "Reads the host's own session logs and reports how tools are actually used: call counts, error rates, latency p50/p95, argument and result sizes, token and cache-read usage, repeated identical calls, oversized results, and which plugin owns each tool — no instrumentation in the agent loop.",
     "detail": "docs/DETAIL.md"
   }
 }

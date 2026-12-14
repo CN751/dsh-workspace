@@ -9,7 +9,8 @@
 
 import { collectSession } from './lib/stats.js'
 import { aggregate, detectOutliers } from './lib/agg.js'
-import { renderOutliers, renderReport, renderSession } from './lib/render.js'
+import { attributeRows, buildAttribution, findProfileDir } from './lib/attribution.js'
+import { renderAttribution, renderOutliers, renderReport, renderSession } from './lib/render.js'
 
 export const inject = ['tools']
 
@@ -225,6 +226,76 @@ export function apply(ctx, deps = {}) {
             return note ? text + '\n\n' + note : text
           } catch (error) {
             return 'telemetry_outliers: ' + (error instanceof Error ? error.message : String(error))
+          }
+        },
+      }),
+
+      defineTool({
+        name: 'telemetry_plugins',
+        description:
+          'Attribute tool usage and result size to the plugin that provides each tool across recent sessions, answering "which plugin eats my context". Owner is mcp:<server> for MCP tools, else the single installed bundle that declares the tool in its source, else core (host). Set map:true to print the whole tool → owner mapping, fresh:true to rescan the profile.',
+        parameters: {
+          sessions: { type: 'number', description: 'Most recent N sessions to include, 1-50. Defaults to 10.' },
+          cwd: { type: 'string', description: 'Only sessions whose working directory contains this substring (case-insensitive).' },
+          days: { type: 'number', description: 'Only sessions created within the last N days, 1-365.' },
+          limit: { type: 'number', description: 'Maximum owner rows, 1-50. Defaults to 10.' },
+          map: { type: 'boolean', description: 'Also print the full tool → declaring-bundle mapping with evidence file. Defaults to false.' },
+          fresh: { type: 'boolean', description: 'Ignore the cached attribution map and rescan installed bundles. Defaults to false.' },
+        },
+        output,
+        async execute(args, exec) {
+          try {
+            const options = {
+              limit: clamp(args && args.sessions, 1, MAX_SESSIONS, 10),
+              cwd: args && args.cwd,
+              days: clamp(args && args.days, 1, 365, 0) || undefined,
+            }
+            const result = await loadStats(ctx, exec, options)
+            if (!result.stats.length) {
+              return 'telemetry_plugins: no session matched' + (options.cwd ? ' cwd "' + options.cwd + '"' : '') + ' (' + result.total + ' sessions on disk)'
+            }
+            const profileDir = findProfileDir()
+            const attribution = profileDir
+              ? buildAttribution(profileDir, { fresh: Boolean(args && args.fresh) })
+              : { tools: new Map(), bundles: 0, scanned: 0, ambiguous: 0 }
+            const agg = aggregate(result.stats)
+            const { rows, totalOut } = attributeRows(agg.tools, attribution)
+            const observed = new Set(agg.tools.map((row) => row.name))
+            const map = []
+            if (args && args.map) {
+              for (const tool of [...attribution.tools.keys()].sort()) {
+                if (!observed.has(tool)) continue
+                const entry = attribution.tools.get(tool)
+                map.push({ tool, owner: entry.bundle, file: entry.file, ambiguous: Boolean(entry.ambiguous) })
+              }
+            }
+            const value = {
+              sessions: agg.sessions,
+              since: agg.since,
+              until: agg.until,
+              scope: scopeNote(result, options),
+              bundles: attribution.bundles,
+              mapped: [...attribution.tools.keys()].filter((tool) => observed.has(tool)).length,
+              totalTools: agg.tools.length,
+              ambiguous: attribution.ambiguous,
+              owners: rows.map((row) => ({
+                owner: row.owner,
+                calls: row.calls,
+                errors: row.errors,
+                out: row.out,
+                share: row.share,
+                avgOut: row.avgOut,
+                tools: row.tools.sort(),
+              })),
+              map,
+            }
+            const text = renderAttribution(value, windowMeta(args), {
+              limit: clamp(args && args.limit, 1, 50, 10),
+              map: Boolean(args && args.map),
+            })
+            return totalOut > 0 || rows.length ? text : text + '\n\n(no result text recorded)'
+          } catch (error) {
+            return 'telemetry_plugins: ' + (error instanceof Error ? error.message : String(error))
           }
         },
       }),

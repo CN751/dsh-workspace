@@ -250,3 +250,52 @@ function clip(text, max) {
   if (value.length <= max) return value
   return value.slice(0, Math.max(0, max - 1)) + '…'
 }
+
+/**
+ * Per-owner attribution report: which plugin (or MCP server) produced the tool
+ * calls and the result text behind them.
+ * @param {object} value aggregated attribution rows
+ * @param {object} meta filters used for the query
+ * @param {{limit?: number, map?: boolean}} [options]
+ */
+export function renderAttribution(value, meta = {}, options = {}) {
+  const limit = options.limit ?? 10
+  const header = ['tool attribution · ' + fmtInt(value.sessions) + ' session(s) · ' + fmtTime(value.since) + ' → ' + fmtTime(value.until)]
+  header.push('window   ' + describeWindows(meta))
+  if (value.scope) header.push(value.scope)
+  header.push(
+    'mapping  ' + fmtInt(value.bundles) + ' bundle(s) scanned · ' +
+    fmtInt(value.mapped) + ' of ' + fmtInt(value.totalTools) + ' tool(s) attributed' +
+    (value.ambiguous ? ' · ' + fmtInt(value.ambiguous) + ' ambiguous' : ''),
+  )
+  const blocks = [header.join('\n')]
+  if (!value.owners.length) {
+    blocks.push('no tool calls found in this window')
+    return blocks.join('\n\n')
+  }
+  const shown = value.owners.slice(0, limit)
+  const rows = shown.map((row) => [
+    clipWidth(row.owner, 38),
+    fmtInt(row.calls),
+    row.errors ? fmtInt(row.errors) : '-',
+    fmtChars(row.out),
+    (row.share * 100).toFixed(1) + '%',
+    fmtChars(row.avgOut),
+  ])
+  blocks.push(renderTable(['owner', 'calls', 'err', 'out', 'share', 'avg out'], rows, ['left', 'right', 'right', 'right', 'right', 'right']))
+  if (value.owners.length > shown.length) {
+    blocks.push('… ' + fmtInt(value.owners.length - shown.length) + ' more owner(s); raise limit to list them')
+  }
+  const detail = shown.slice(0, 4).map((row) => '  ' + padCell(clipWidth(row.owner, 38), 38) + '  ' + clipWidth(row.tools.slice(0, 6).join(', '), 90))
+  blocks.push('owner detail (top tools)\n' + detail.join('\n'))
+  if (options.map && value.map && value.map.length) {
+    const lines = value.map.map((entry) =>
+      '  ' + padCell(clipWidth(entry.tool, 34), 34) + '  ' + clipWidth(entry.owner + (entry.ambiguous ? ' (ambiguous)' : '') + '  ' + (entry.file || ''), 80),
+    )
+    blocks.push('mapping (tool → declared by)\n' + lines.join('\n'))
+  }
+  blocks.push(
+    'note: owner is inferred, not recorded. mcp__<server>__* tools belong to that server; other tools to the single installed bundle that declares them in its source; host-provided or ambiguous tools show as core. pass map:true to inspect the mapping.',
+  )
+  return blocks.filter(Boolean).join('\n\n')
+}

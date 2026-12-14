@@ -1,7 +1,7 @@
 {
   "name": "dsh-tool-telemetry",
-  "version": "0.1.0",
-  "description": "Tool-call telemetry for DSH: aggregate call counts, error rates, latency percentiles, payload sizes and cache usage across recent sessions, drill into one session, and scan for repeated calls, error clusters and oversized results.",
+  "version": "0.2.0",
+  "description": "Tool-call telemetry for DSH: aggregate call counts, error rates, latency percentiles, payload sizes and cache usage across recent sessions, drill into one session, scan for repeated calls, error clusters and oversized results, and attribute tool usage to the plugin that owns each tool.",
   "keywords": [
     "dsh-plugin",
     "telemetry",
@@ -35,7 +35,7 @@
     "dsh": ">=0.3.0-0 <0.4.0-0"
   },
   "scripts": {
-    "check": "node --check index.js && node --check lib/format.js && node --check lib/stats.js && node --check lib/agg.js && node --check lib/render.js && node --check scripts/verify-plugin.mjs",
+    "check": "node --check index.js && node --check lib/format.js && node --check lib/stats.js && node --check lib/agg.js && node --check lib/attribution.js && node --check lib/render.js && node --check scripts/verify-plugin.mjs",
     "test": "node --test",
     "verify": "node scripts/verify-plugin.mjs"
   },
