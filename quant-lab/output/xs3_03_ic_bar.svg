@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="420" viewBox="0 0 980 420" font-family="Segoe UI, Microsoft YaHei, Arial, sans-serif">
+<rect width="980" height="420" fill="#ffffff"/>
+<text x="24" y="38" font-size="20" font-weight="700" fill="#0f172a">模型平均 IC（样本外）</text>
+<text x="24" y="62" font-size="12.5" fill="#64748b">月度截面 Spearman IC 均值；t 值见表</text>
+<line x1="78" y1="342.9" x2="952" y2="342.9" stroke="#e2e8f0" stroke-width="1"/>
+<text x="68" y="347.4" font-size="12" fill="#64748b" text-anchor="end">-0.0100</text>
+<line x1="78" y1="277.9" x2="952" y2="277.9" stroke="#e2e8f0" stroke-width="1"/>
+<text x="68" y="282.4" font-size="12" fill="#64748b" text-anchor="end">-0.0050</text>
+<line x1="78" y1="212.8" x2="952" y2="212.8" stroke="#e2e8f0" stroke-width="1"/>
+<text x="68" y="217.3" font-size="12" fill="#64748b" text-anchor="end">0</text>
+<line x1="78" y1="147.7" x2="952" y2="147.7" stroke="#e2e8f0" stroke-width="1"/>
+<text x="68" y="152.2" font-size="12" fill="#64748b" text-anchor="end">+0.0050</text>
+<rect x="111.2" y="144.6" width="108.4" height="68.2" fill="#dc2626" opacity="0.88"/>
+<text x="165.4" y="138.6" font-size="11.5" fill="#dc2626" text-anchor="middle">+0.0052</text>
+<text x="165.4" y="378" font-size="12" fill="#64748b" text-anchor="middle">Ridge α=30</text>
+<rect x="286.0" y="146.8" width="108.4" height="66.0" fill="#dc2626" opacity="0.88"/>
+<text x="340.2" y="140.8" font-size="11.5" fill="#dc2626" text-anchor="middle">+0.0051</text>
+<text x="340.2" y="378" font-size="12" fill="#64748b" text-anchor="middle">Ridge CV</text>
+<rect x="460.8" y="212.8" width="108.4" height="69.2" fill="#16a34a" opacity="0.88"/>
+<text x="515.0" y="298.0" font-size="11.5" fill="#16a34a" text-anchor="middle">-0.0053</text>
+<text x="515.0" y="378" font-size="12" fill="#64748b" text-anchor="middle">HGB 固定参数</text>
+<rect x="635.6" y="212.8" width="108.4" height="112.7" fill="#16a34a" opacity="0.88"/>
+<text x="689.8" y="341.4" font-size="11.5" fill="#16a34a" text-anchor="middle">-0.0087</text>
+<text x="689.8" y="378" font-size="12" fill="#64748b" text-anchor="middle">HGB CV 调参</text>
+<rect x="810.4" y="212.8" width="108.4" height="27.3" fill="#16a34a" opacity="0.88"/>
+<text x="864.6" y="256.1" font-size="11.5" fill="#16a34a" text-anchor="middle">-0.0021</text>
+<text x="864.6" y="378" font-size="12" fill="#64748b" text-anchor="middle">集成(排序平均)</text>
+<line x1="78" y1="212.8" x2="952" y2="212.8" stroke="#94a3b8" stroke-width="1"/>
+<text x="24" y="402" font-size="12" fill="#64748b">IC 绝对值 &lt;0.03 属常见弱信号；显著性看 t 值。</text>
+</svg>

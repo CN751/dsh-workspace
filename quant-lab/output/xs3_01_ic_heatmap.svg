@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="382" viewBox="0 0 980 382" font-family="Segoe UI, Microsoft YaHei, Arial, sans-serif">
+<rect width="980" height="382" fill="#ffffff"/>
+<text x="24" y="38" font-size="20" font-weight="700" fill="#0f172a">模型 IC 热力图（样本外，按年）</text>
+<text x="24" y="62" font-size="12.5" fill="#64748b">每格 = 该年各月截面 Spearman IC 均值；红=正，绿=负</text>
+<text x="200.1" y="104" font-size="12.5" fill="#64748b" text-anchor="middle">2019</text>
+<text x="300.4" y="104" font-size="12.5" fill="#64748b" text-anchor="middle">2020</text>
+<text x="400.6" y="104" font-size="12.5" fill="#64748b" text-anchor="middle">2021</text>
+<text x="500.9" y="104" font-size="12.5" fill="#64748b" text-anchor="middle">2022</text>
+<text x="601.1" y="104" font-size="12.5" fill="#64748b" text-anchor="middle">2023</text>
+<text x="701.4" y="104" font-size="12.5" fill="#64748b" text-anchor="middle">2024</text>
+<text x="801.6" y="104" font-size="12.5" fill="#64748b" text-anchor="middle">2025</text>
+<text x="901.9" y="104" font-size="12.5" fill="#64748b" text-anchor="middle">2026</text>
+<text x="24" y="138.5" font-size="13" fill="#0f172a">Ridge α=30</text>
+<rect x="151.5" y="117.5" width="97.2" height="33.0" rx="2" fill="rgb(235,191,191)"/>
+<text x="200.1" y="138.5" font-size="12" fill="#1f2a44" text-anchor="middle">+0.010</text>
+<rect x="251.8" y="117.5" width="97.2" height="33.0" rx="2" fill="rgb(205,93,93)"/>
+<text x="300.4" y="138.5" font-size="12" fill="#ffffff" text-anchor="middle">+0.033</text>
+<rect x="352.0" y="117.5" width="97.2" height="33.0" rx="2" fill="rgb(154,200,171)"/>
+<text x="400.6" y="138.5" font-size="12" fill="#1f2a44" text-anchor="middle">-0.018</text>
+<rect x="452.2" y="117.5" width="97.2" height="33.0" rx="2" fill="rgb(203,227,211)"/>
+<text x="500.9" y="138.5" font-size="12" fill="#1f2a44" text-anchor="middle">-0.007</text>
+<rect x="552.5" y="117.5" width="97.2" height="33.0" rx="2" fill="rgb(208,230,216)"/>
+<text x="601.1" y="138.5" font-size="12" fill="#1f2a44" text-anchor="middle">-0.005</text>
+<rect x="652.8" y="117.5" width="97.2" height="33.0" rx="2" fill="rgb(245,224,224)"/>
+<text x="701.4" y="138.5" font-size="12" fill="#1f2a44" text-anchor="middle">+0.002</text>
+<rect x="753.0" y="117.5" width="97.2" height="33.0" rx="2" fill="rgb(190,43,43)"/>
+<text x="801.6" y="138.5" font-size="12" fill="#ffffff" text-anchor="middle">+0.045</text>
+<rect x="853.2" y="117.5" width="97.2" height="33.0" rx="2" fill="rgb(146,196,165)"/>
+<text x="901.9" y="138.5" font-size="12" fill="#1f2a44" text-anchor="middle">-0.020</text>
+<text x="24" y="174.5" font-size="13" fill="#0f172a">Ridge CV</text>
+<rect x="151.5" y="153.5" width="97.2" height="33.0" rx="2" fill="rgb(238,200,200)"/>
+<text x="200.1" y="174.5" font-size="12" fill="#1f2a44" text-anchor="middle">+0.008</text>
+<rect x="251.8" y="153.5" width="97.2" height="33.0" rx="2" fill="rgb(203,85,85)"/>
+<text x="300.4" y="174.5" font-size="12" fill="#ffffff" text-anchor="middle">+0.035</text>
+<rect x="352.0" y="153.5" width="97.2" height="33.0" rx="2" fill="rgb(161,204,177)"/>
+<text x="400.6" y="174.5" font-size="12" fill="#1f2a44" text-anchor="middle">-0.016</text>
+<rect x="452.2" y="153.5" width="97.2" height="33.0" rx="2" fill="rgb(191,220,202)"/>
+<text x="500.9" y="174.5" font-size="12" fill="#1f2a44" text-anchor="middle">-0.009</text>
+<rect x="552.5" y="153.5" width="97.2" height="33.0" rx="2" fill="rgb(209,230,217)"/>
+<text x="601.1" y="174.5" font-size="12" fill="#1f2a44" text-anchor="middle">-0.005</text>
+<rect x="652.8" y="153.5" width="97.2" height="33.0" rx="2" fill="rgb(245,223,223)"/>
+<text x="701.4" y="174.5" font-size="12" fill="#1f2a44" text-anchor="middle">+0.002</text>
+<rect x="753.0" y="153.5" width="97.2" height="33.0" rx="2" fill="rgb(190,43,43)"/>
+<text x="801.6" y="174.5" font-size="12" fill="#ffffff" text-anchor="middle">+0.044</text>
+<rect x="853.2" y="153.5" width="97.2" height="33.0" rx="2" fill="rgb(146,196,164)"/>
+<text x="901.9" y="174.5" font-size="12" fill="#1f2a44" text-anchor="middle">-0.020</text>
+<text x="24" y="210.5" font-size="13" fill="#0f172a">HGB 固定参数</text>
+<rect x="151.5" y="189.5" width="97.2" height="33.0" rx="2" fill="rgb(226,162,162)"/>
+<text x="200.1" y="210.5" font-size="12" fill="#1f2a44" text-anchor="middle">+0.017</text>
+<rect x="251.8" y="189.5" width="97.2" height="33.0" rx="2" fill="rgb(200,77,77)"/>
+<text x="300.4" y="210.5" font-size="12" fill="#ffffff" text-anchor="middle">+0.037</text>
+<rect x="352.0" y="189.5" width="97.2" height="33.0" rx="2" fill="rgb(74,157,105)"/>
+<text x="400.6" y="210.5" font-size="12" fill="#ffffff" text-anchor="middle">-0.036</text>
+<rect x="452.2" y="189.5" width="97.2" height="33.0" rx="2" fill="rgb(78,159,108)"/>
+<text x="500.9" y="210.5" font-size="12" fill="#ffffff" text-anchor="middle">-0.035</text>
+<rect x="552.5" y="189.5" width="97.2" height="33.0" rx="2" fill="rgb(97,169,124)"/>
+<text x="601.1" y="210.5" font-size="12" fill="#ffffff" text-anchor="middle">-0.031</text>
+<rect x="652.8" y="189.5" width="97.2" height="33.0" rx="2" fill="rgb(218,235,224)"/>
+<text x="701.4" y="210.5" font-size="12" fill="#1f2a44" text-anchor="middle">-0.003</text>
+<rect x="753.0" y="189.5" width="97.2" height="33.0" rx="2" fill="rgb(202,84,84)"/>
+<text x="801.6" y="210.5" font-size="12" fill="#ffffff" text-anchor="middle">+0.035</text>
+<rect x="853.2" y="189.5" width="97.2" height="33.0" rx="2" fill="rgb(111,177,135)"/>
+<text x="901.9" y="210.5" font-size="12" fill="#ffffff" text-anchor="middle">-0.028</text>
+<text x="24" y="246.5" font-size="13" fill="#0f172a">HGB CV 调参</text>
+<rect x="151.5" y="225.5" width="97.2" height="33.0" rx="2" fill="rgb(226,162,162)"/>
+<text x="200.1" y="246.5" font-size="12" fill="#1f2a44" text-anchor="middle">+0.017</text>
+<rect x="251.8" y="225.5" width="97.2" height="33.0" rx="2" fill="rgb(202,83,83)"/>
+<text x="300.4" y="246.5" font-size="12" fill="#ffffff" text-anchor="middle">+0.035</text>
+<rect x="352.0" y="225.5" width="97.2" height="33.0" rx="2" fill="rgb(55,147,90)"/>
+<text x="400.6" y="246.5" font-size="12" fill="#ffffff" text-anchor="middle">-0.040</text>
+<rect x="452.2" y="225.5" width="97.2" height="33.0" rx="2" fill="rgb(120,182,143)"/>
+<text x="500.9" y="246.5" font-size="12" fill="#ffffff" text-anchor="middle">-0.025</text>
+<rect x="552.5" y="225.5" width="97.2" height="33.0" rx="2" fill="rgb(36,136,73)"/>
+<text x="601.1" y="246.5" font-size="12" fill="#ffffff" text-anchor="middle">-0.045</text>
+<rect x="652.8" y="225.5" width="97.2" height="33.0" rx="2" fill="rgb(218,235,224)"/>
+<text x="701.4" y="246.5" font-size="12" fill="#1f2a44" text-anchor="middle">-0.003</text>
+<rect x="753.0" y="225.5" width="97.2" height="33.0" rx="2" fill="rgb(222,148,148)"/>
+<text x="801.6" y="246.5" font-size="12" fill="#1f2a44" text-anchor="middle">+0.020</text>
+<rect x="853.2" y="225.5" width="97.2" height="33.0" rx="2" fill="rgb(105,173,130)"/>
+<text x="901.9" y="246.5" font-size="12" fill="#ffffff" text-anchor="middle">-0.029</text>
+<text x="24" y="282.5" font-size="13" fill="#0f172a">集成(排序平均)</text>
+<rect x="151.5" y="261.5" width="97.2" height="33.0" rx="2" fill="rgb(227,165,165)"/>
+<text x="200.1" y="282.5" font-size="12" fill="#1f2a44" text-anchor="middle">+0.016</text>
+<rect x="251.8" y="261.5" width="97.2" height="33.0" rx="2" fill="rgb(188,39,39)"/>
+<text x="300.4" y="282.5" font-size="12" fill="#ffffff" text-anchor="middle">+0.045</text>
+<rect x="352.0" y="261.5" width="97.2" height="33.0" rx="2" fill="rgb(94,168,122)"/>
+<text x="400.6" y="282.5" font-size="12" fill="#ffffff" text-anchor="middle">-0.031</text>
+<rect x="452.2" y="261.5" width="97.2" height="33.0" rx="2" fill="rgb(141,193,161)"/>
+<text x="500.9" y="282.5" font-size="12" fill="#1f2a44" text-anchor="middle">-0.021</text>
+<rect x="552.5" y="261.5" width="97.2" height="33.0" rx="2" fill="rgb(101,171,127)"/>
+<text x="601.1" y="282.5" font-size="12" fill="#ffffff" text-anchor="middle">-0.030</text>
+<rect x="652.8" y="261.5" width="97.2" height="33.0" rx="2" fill="rgb(187,218,199)"/>
+<text x="701.4" y="282.5" font-size="12" fill="#1f2a44" text-anchor="middle">-0.010</text>
+<rect x="753.0" y="261.5" width="97.2" height="33.0" rx="2" fill="rgb(194,58,58)"/>
+<text x="801.6" y="282.5" font-size="12" fill="#ffffff" text-anchor="middle">+0.041</text>
+<rect x="853.2" y="261.5" width="97.2" height="33.0" rx="2" fill="rgb(103,172,129)"/>
+<text x="901.9" y="282.5" font-size="12" fill="#ffffff" text-anchor="middle">-0.029</text>
+<text x="24" y="322" font-size="12" fill="#64748b"><tspan fill="rgb(185,28,28)">■</tspan> 正 <tspan fill="rgb(21,128,61)">■</tspan> 负 · 颜色深浅=绝对值大小</text>
+<text x="24" y="360" font-size="12" fill="#64748b">净化时间序列 CV：验证块前留 1 个月空档，避免目标重叠；800 只、14 因子中性化。</text>
+</svg>

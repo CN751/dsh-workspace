@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="760" viewBox="0 0 980 760" font-family="Segoe UI, Microsoft YaHei, Arial, sans-serif">
+<rect width="980" height="760" fill="#ffffff"/>
+<text x="24" y="38" font-size="20" font-weight="700" fill="#0f172a">升级版模型结构（最新权重）</text>
+<text x="24" y="62" font-size="12.5" fill="#64748b">中性化因子 → Ridge 训练 → 打分分组（2026-11）</text>
+<defs><marker id="ar" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 z" fill="#94a3b8"/></marker></defs>
+<rect x="32" y="96" width="250" height="34" rx="6" fill="#f8fafc" stroke="#cbd5e1"/>
+<text x="44" y="118" font-size="13" fill="#0f172a">mom12_1</text>
+<text x="270" y="118" font-size="13" font-weight="600" fill="#dc2626" text-anchor="end">w=+0.003</text>
+<rect x="32" y="137" width="250" height="34" rx="6" fill="#f8fafc" stroke="#cbd5e1"/>
+<text x="44" y="159" font-size="13" fill="#0f172a">mom6_1</text>
+<text x="270" y="159" font-size="13" font-weight="600" fill="#dc2626" text-anchor="end">w=+0.002</text>
+<rect x="32" y="178" width="250" height="34" rx="6" fill="#f8fafc" stroke="#cbd5e1"/>
+<text x="44" y="200" font-size="13" fill="#0f172a">rev1m</text>
+<text x="270" y="200" font-size="13" font-weight="600" fill="#16a34a" text-anchor="end">w=-0.025</text>
+<rect x="32" y="219" width="250" height="34" rx="6" fill="#f8fafc" stroke="#cbd5e1"/>
+<text x="44" y="241" font-size="13" fill="#0f172a">rev1w</text>
+<text x="270" y="241" font-size="13" font-weight="600" fill="#16a34a" text-anchor="end">w=-0.013</text>
+<rect x="32" y="260" width="250" height="34" rx="6" fill="#f8fafc" stroke="#cbd5e1"/>
+<text x="44" y="282" font-size="13" fill="#0f172a">vol20</text>
+<text x="270" y="282" font-size="13" font-weight="600" fill="#dc2626" text-anchor="end">w=+0.013</text>
+<rect x="32" y="301" width="250" height="34" rx="6" fill="#f8fafc" stroke="#cbd5e1"/>
+<text x="44" y="323" font-size="13" fill="#0f172a">vol60</text>
+<text x="270" y="323" font-size="13" font-weight="600" fill="#16a34a" text-anchor="end">w=-0.005</text>
+<rect x="32" y="342" width="250" height="34" rx="6" fill="#f8fafc" stroke="#cbd5e1"/>
+<text x="44" y="364" font-size="13" fill="#0f172a">volratio</text>
+<text x="270" y="364" font-size="13" font-weight="600" fill="#dc2626" text-anchor="end">w=+0.016</text>
+<rect x="32" y="383" width="250" height="34" rx="6" fill="#f8fafc" stroke="#cbd5e1"/>
+<text x="44" y="405" font-size="13" fill="#0f172a">rsi14</text>
+<text x="270" y="405" font-size="13" font-weight="600" fill="#dc2626" text-anchor="end">w=+0.031</text>
+<rect x="32" y="424" width="250" height="34" rx="6" fill="#f8fafc" stroke="#cbd5e1"/>
+<text x="44" y="446" font-size="13" fill="#0f172a">ma_gap</text>
+<text x="270" y="446" font-size="13" font-weight="600" fill="#16a34a" text-anchor="end">w=-0.013</text>
+<rect x="32" y="465" width="250" height="34" rx="6" fill="#f8fafc" stroke="#cbd5e1"/>
+<text x="44" y="487" font-size="13" fill="#0f172a">beta252</text>
+<text x="270" y="487" font-size="13" font-weight="600" fill="#dc2626" text-anchor="end">w=+0.030</text>
+<rect x="32" y="506" width="250" height="34" rx="6" fill="#f8fafc" stroke="#cbd5e1"/>
+<text x="44" y="528" font-size="13" fill="#0f172a">skew60</text>
+<text x="270" y="528" font-size="13" font-weight="600" fill="#dc2626" text-anchor="end">w=+0.004</text>
+<rect x="32" y="547" width="250" height="34" rx="6" fill="#f8fafc" stroke="#cbd5e1"/>
+<text x="44" y="569" font-size="13" fill="#0f172a">max20</text>
+<text x="270" y="569" font-size="13" font-weight="600" fill="#16a34a" text-anchor="end">w=-0.005</text>
+<rect x="32" y="588" width="250" height="34" rx="6" fill="#f8fafc" stroke="#cbd5e1"/>
+<text x="44" y="610" font-size="13" fill="#0f172a">illiq</text>
+<text x="270" y="610" font-size="13" font-weight="600" fill="#dc2626" text-anchor="end">w=+0.032</text>
+<rect x="32" y="629" width="250" height="34" rx="6" fill="#f8fafc" stroke="#cbd5e1"/>
+<text x="44" y="651" font-size="13" fill="#0f172a">ind_mom</text>
+<text x="270" y="651" font-size="13" font-weight="600" fill="#dc2626" text-anchor="end">w=+0.005</text>
+<path d="M 282 113.0 H 300 V 646.0 H 282" fill="none" stroke="#94a3b8" stroke-width="1.2"/>
+<line x1="300" y1="113.0" x2="336" y2="113.0" stroke="#94a3b8" stroke-width="1.2" marker-end="url(#ar)"/>
+<rect x="340" y="108" width="210" height="62" rx="8" fill="#f1f5f9" stroke="#cbd5e1"/>
+<text x="445.0" y="133" font-size="13.5" font-weight="600" fill="#0f172a" text-anchor="middle">截面标准化</text>
+<text x="445.0" y="153" font-size="11.5" fill="#64748b" text-anchor="middle">winsor 2.5% → z-score</text>
+<rect x="340" y="206" width="210" height="62" rx="8" fill="#f1f5f9" stroke="#cbd5e1"/>
+<text x="445.0" y="231" font-size="13.5" font-weight="600" fill="#0f172a" text-anchor="middle">Ridge 合成权重</text>
+<text x="445.0" y="251" font-size="11.5" fill="#64748b" text-anchor="middle">α=30，每期重训</text>
+<rect x="612" y="108" width="336" height="62" rx="8" fill="#f1f5f9" stroke="#cbd5e1"/>
+<text x="780.0" y="133" font-size="13.5" font-weight="600" fill="#0f172a" text-anchor="middle">综合得分</text>
+<text x="780.0" y="153" font-size="11.5" fill="#64748b" text-anchor="middle">score = Σ wᵢ · zᵢ</text>
+<rect x="612" y="206" width="336" height="62" rx="8" fill="#f1f5f9" stroke="#cbd5e1"/>
+<text x="780.0" y="231" font-size="13.5" font-weight="600" fill="#0f172a" text-anchor="middle">五分组 · Q5 多头</text>
+<text x="780.0" y="251" font-size="11.5" fill="#64748b" text-anchor="middle">每月末换仓，等权持有</text>
+<line x1="550" y1="139" x2="606" y2="139" stroke="#94a3b8" stroke-width="1.2" marker-end="url(#ar)"/>
+<line x1="445" y1="174" x2="445" y2="202" stroke="#94a3b8" stroke-width="1.2" marker-end="url(#ar)"/>
+<line x1="552" y1="237" x2="608" y2="162" stroke="#94a3b8" stroke-width="1.2" marker-end="url(#ar)"/>
+<line x1="780" y1="170" x2="780" y2="202" stroke="#94a3b8" stroke-width="1.2" marker-end="url(#ar)"/>
+<text x="24" y="740" font-size="12" fill="#64748b">权重为 z-score 单位；样本外预测只用于排序。</text>
+</svg>

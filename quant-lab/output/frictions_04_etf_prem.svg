@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="330" viewBox="0 0 980 330" font-family="Segoe UI, Microsoft YaHei, Arial, sans-serif">
+<rect width="980" height="330" fill="#ffffff"/>
+<text x="24" y="38" font-size="20" font-weight="700" fill="#0f172a">ETF 轮动年化：折溢价冲击敏感性（100 万）</text>
+<text x="24" y="62" font-size="12.5" fill="#64748b">佣金万 1（最低 5 元）+ 2bp 滑点，另加折溢价单边 0/5/10/20bp</text>
+<line x1="78" y1="247.4" x2="952" y2="247.4" stroke="#e2e8f0" stroke-width="1"/>
+<text x="68" y="251.9" font-size="12" fill="#64748b" text-anchor="end">0</text>
+<line x1="78" y1="210.8" x2="952" y2="210.8" stroke="#e2e8f0" stroke-width="1"/>
+<text x="68" y="215.3" font-size="12" fill="#64748b" text-anchor="end">+5.00%</text>
+<line x1="78" y1="174.3" x2="952" y2="174.3" stroke="#e2e8f0" stroke-width="1"/>
+<text x="68" y="178.8" font-size="12" fill="#64748b" text-anchor="end">+10.00%</text>
+<line x1="78" y1="137.8" x2="952" y2="137.8" stroke="#e2e8f0" stroke-width="1"/>
+<text x="68" y="142.3" font-size="12" fill="#64748b" text-anchor="end">+15.00%</text>
+<rect x="119.5" y="132.6" width="135.5" height="114.7" fill="#dc2626" opacity="0.88"/>
+<text x="187.2" y="126.6" font-size="11.5" fill="#dc2626" text-anchor="middle">+15.70%</text>
+<text x="187.2" y="288" font-size="12" fill="#64748b" text-anchor="middle">0bp</text>
+<rect x="338.0" y="134.0" width="135.5" height="113.4" fill="#dc2626" opacity="0.88"/>
+<text x="405.8" y="128.0" font-size="11.5" fill="#dc2626" text-anchor="middle">+15.51%</text>
+<text x="405.8" y="288" font-size="12" fill="#64748b" text-anchor="middle">5bp</text>
+<rect x="556.5" y="135.4" width="135.5" height="112.0" fill="#dc2626" opacity="0.88"/>
+<text x="624.2" y="129.4" font-size="11.5" fill="#dc2626" text-anchor="middle">+15.33%</text>
+<text x="624.2" y="288" font-size="12" fill="#64748b" text-anchor="middle">10bp</text>
+<rect x="775.0" y="138.1" width="135.5" height="109.3" fill="#dc2626" opacity="0.88"/>
+<text x="842.8" y="132.1" font-size="11.5" fill="#dc2626" text-anchor="middle">+14.96%</text>
+<text x="842.8" y="288" font-size="12" fill="#64748b" text-anchor="middle">20bp</text>
+<line x1="78" y1="247.4" x2="952" y2="247.4" stroke="#94a3b8" stroke-width="1"/>
+<text x="24" y="312" font-size="12" fill="#64748b">折溢价来自 ETF 二级市场价格相对净值的偏离；对高溢价 QDII/热门行业 ETF 影响更大。</text>
+</svg>

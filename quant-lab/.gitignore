@@ -1,0 +1,8 @@
+# regenerable data/artifacts
+data/*.csv
+output/*.png
+__pycache__/
+*.pyc
+data/*.pkl
+.libs/
+data_test/

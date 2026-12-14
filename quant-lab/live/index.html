@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A 股截面模型 · 实时面板</title>
+<style>
+  :root{
+    --ink:#1c2430; --ink2:#55606f; --muted:#8a93a0; --line:#e3e7ee;
+    --bg:#f4f6f9; --card:#ffffff; --accent:#2f5b8f;
+    --up:#c0392b; --down:#1e8449; --flat:#98a2ae;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font:14px/1.55 -apple-system,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;}
+  .wrap{max-width:1180px;margin:0 auto;padding:28px 20px 48px;}
+  header{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;}
+  h1{font-size:22px;margin:0 0 4px;letter-spacing:.2px;}
+  .sub{color:var(--ink2);font-size:13px;}
+  .chips{display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
+  .chip{background:var(--card);border:1px solid var(--line);border-radius:999px;
+    padding:4px 10px;font-size:12px;color:var(--ink2);white-space:nowrap;}
+  .chip b{color:var(--ink);font-variant-numeric:tabular-nums;}
+  .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--up);
+    margin-right:6px;animation:pulse 1.6s infinite;}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.25}}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));
+    gap:12px;margin:20px 0 14px;}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;}
+  .card .k{font-size:12px;color:var(--ink2);margin-bottom:6px;}
+  .card .v{font-size:24px;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:.2px;}
+  .card .h{font-size:12px;color:var(--muted);margin-top:4px;font-variant-numeric:tabular-nums;}
+  .card .bar{height:4px;border-radius:2px;background:#eef1f5;margin-top:8px;overflow:hidden;}
+  .card .bar i{display:block;height:100%;}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin-bottom:14px;}
+  .panel h2{font-size:15px;margin:0 0 2px;}
+  .panel .note{font-size:12px;color:var(--muted);margin:0 0 10px;}
+  .grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:14px;}
+  @media (max-width:900px){.grid{grid-template-columns:1fr}}
+  table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums;}
+  th,td{padding:6px 8px;text-align:right;border-bottom:1px solid #f0f2f6;white-space:nowrap;}
+  th{font-weight:600;color:var(--ink2);font-size:12px;border-bottom:1px solid var(--line);}
+  th:first-child,td:first-child{text-align:left;}
+  th:nth-child(2),td:nth-child(2){text-align:left;}
+  .scroll{max-height:380px;overflow:auto;}
+  .up{color:var(--up)} .down{color:var(--down)} .flat{color:var(--flat)}
+  .wrow{display:grid;grid-template-columns:96px minmax(0,1fr) 76px 58px;gap:8px;align-items:center;
+    padding:4px 0;font-size:13px;font-variant-numeric:tabular-nums;}
+  .wbar{height:8px;background:#eef1f5;border-radius:4px;position:relative;overflow:hidden;}
+  .wbar i{position:absolute;top:0;bottom:0;border-radius:4px;}
+  .wrow .dn{font-size:12px;color:var(--muted);text-align:right;}
+  .chg-list{margin:6px 0 0;padding:0;list-style:none;font-size:13px;}
+  .chg-list li{padding:4px 0;border-bottom:1px dashed #eef1f5;}
+  .tag{display:inline-block;min-width:34px;font-size:11px;color:#fff;border-radius:4px;padding:1px 6px;margin-right:6px;}
+  .tag.in{background:#b03a2e;} .tag.out{background:#2874a6;}
+  .events{list-style:none;margin:8px 0 0;padding:0;font-size:12px;color:var(--ink2);
+    max-height:170px;overflow:auto;font-variant-numeric:tabular-nums;}
+  .events li{padding:3px 0;border-bottom:1px dotted #eef1f5;}
+  footer{color:var(--muted);font-size:12px;margin-top:20px;line-height:1.7;}
+  .mono{font-variant-numeric:tabular-nums;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>A 股截面模型 · 实时面板</h1>
+      <div class="sub">Sina 实时行情每 5 秒刷新 · 截面模型每 45 秒用最新价重算 · 换仓规则仍是月末（面板只观察，不交易）</div>
+    </div>
+    <div class="chips" id="chips">
+      <span class="chip"><span class="dot"></span>行情 <b id="quoteTs">—</b></span>
+      <span class="chip">模型 <b id="modelTs">—</b></span>
+      <span class="chip">市场 <b id="mkt">—</b></span>
+      <span class="chip">数据源 <b>Sina</b></span>
+    </div>
+  </header>
+
+  <section class="cards" id="cards"></section>
+
+  <section class="panel">
+    <h2>盘中变化：中位涨跌与 Q5 实时收益</h2>
+    <p class="note">横轴为刷新时刻；实线=全样本中位涨跌，细线=Q5 持仓等权实时收益；虚线=0。</p>
+    <div id="chart" style="width:100%"></div>
+  </section>
+
+  <div class="grid">
+    <section class="panel" style="margin-bottom:0">
+      <h2>Q5 持仓（实时）</h2>
+      <p class="note" id="holdNote">按最新截面得分取前 20%，等权；Δ 为相对上一次模型重算的得分变化。</p>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>代码</th><th>名称</th><th>现价</th><th>涨跌</th><th>得分</th><th>排名</th><th>Δ排名</th><th>Δ得分</th></tr></thead>
+          <tbody id="holdBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <div>
+      <section class="panel">
+        <h2>模型权重（每 45 秒重算）</h2>
+        <p class="note">Ridge 系数（z-score 单位）；条形长度=|权重|/最大值；右侧为本次重算的 Δ×10⁴。</p>
+        <div id="weights"></div>
+      </section>
+      <section class="panel">
+        <h2>持仓变化</h2>
+        <p class="note" id="chgNote">前 10 名的进出变化（相对上一次重算）。</p>
+        <ul class="chg-list" id="chgList"></ul>
+      </section>
+      <section class="panel" style="margin-bottom:0">
+        <h2>事件流</h2>
+        <ul class="events" id="events"></ul>
+      </section>
+    </div>
+  </div>
+
+  <footer>
+    数据：新浪财经实时行情（未复权）。盘中截面用「今日最新价」近似收盘价，成交量为盘中累计；模型每月末重仓逻辑不变，
+    面板展示的得分/权重变化只是同一模型在盘中重算的结果，不代表换仓信号。成本与涨跌停、停牌、冲击成本未计入。不是投资建议。
+  </footer>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const pct = (x, d = 2) => (x == null ? "—" : (x * 100).toFixed(d) + "%");
+const sgn = (x, d = 2) => (x == null ? "—" : (x > 0 ? "+" : "") + (x * 100).toFixed(d) + "%");
+const num = (x, d = 2) => (x == null ? "—" : x.toFixed(d));
+const cls = (x) => (x == null ? "flat" : x > 0.00005 ? "up" : x < -0.00005 ? "down" : "flat");
+
+function card(label, value, hint, extraHtml = "", vclass = "") {
+  return `<div class="card"><div class="k">${label}</div><div class="v ${vclass}">${value}</div>
+          <div class="h">${hint}</div>${extraHtml}</div>`;
+}
+
+function renderCards(s) {
+  const b = s.breadth || {};
+  const q = s.q5 || {};
+  const idx = s.index || {};
+  const meta = s.meta || {};
+  const upW = b.n ? (b.up / b.n) * 100 : 0;
+  const dnW = b.n ? (b.down / b.n) * 100 : 0;
+  $("cards").innerHTML = [
+    card("沪深300", num(idx.price, 2), `${idx.name || "沪深300"} · ${sgn(idx.pct)}（${num(idx.chg, 2)}）`,
+         "", cls(idx.pct)),
+    card("涨跌家数", `${b.up ?? "—"} / ${b.down ?? "—"}`, `平 ${b.flat ?? "—"} · 共 ${b.n ?? "—"} 只 · 中位 ${sgn(b.median)}`,
+         `<div class="bar"><i style="width:${upW}%;background:#c0392b"></i></div>`),
+    card("中位涨跌", sgn(b.median), "全样本个股涨跌幅中位数"),
+    card("Q5 实时", sgn(q.mean), `${q.n ?? "—"} 只等权 · 涨 ${q.up ?? "—"} / 跌 ${q.down ?? "—"}`, "", cls(q.mean)),
+    card("成交额", b.amount ? (b.amount / 1e8).toFixed(0) + " 亿" : "—", "样本股合计（实时）"),
+    card("模型截面", meta.as_of || "—", `有效 ${meta.n_scores ?? "—"} 只 · ${s.model_ts || "—"} 重算`),
+  ].join("");
+}
+
+function chart(s) {
+  const hist = (s.history || []).filter(p => p.median != null);
+  const box = $("chart");
+  const W = box.clientWidth || 640, H = 220, pad = { l: 44, r: 12, t: 12, b: 22 };
+  if (hist.length < 2) { box.innerHTML = '<div class="note">等待行情数据…</div>'; return; }
+  const vals = hist.map(p => p.median);
+  const qvals = hist.map(p => p.q5).filter(v => v != null);
+  let lo = Math.min(0, ...vals, ...qvals), hi = Math.max(0, ...vals, ...qvals);
+  const span = Math.max(hi - lo, 0.004);
+  lo -= span * 0.08; hi += span * 0.08;
+  const X = i => pad.l + (W - pad.l - pad.r) * i / (hist.length - 1);
+  const Y = v => pad.t + (H - pad.t - pad.b) * (hi - v) / (hi - lo);
+  const line = (arr, color, width) => {
+    let d = "";
+    arr.forEach((c, i) => { if (c == null) return; d += (d ? "L" : "M") + X(i).toFixed(1) + "," + Y(c).toFixed(1); });
+    return `<path d="${d}" fill="none" stroke="${color}" stroke-width="${width}" stroke-linejoin="round"/>`;
+  };
+  const tickVals = (() => {
+    const s = hi - lo;
+    const raw = s / 4;
+    const mag = Math.pow(10, Math.floor(Math.log10(raw)));
+    let step = mag;
+    for (const m of [1, 2, 2.5, 5, 10]) { if (s / (m * mag) <= 4.5) { step = m * mag; break; } }
+    const out = [];
+    for (let v = Math.ceil(lo / step) * step; v <= hi + 1e-12; v += step) out.push(v);
+    return out.length ? out : [lo, hi];
+  })();
+  const grid = tickVals.map(v => `<line x1="${pad.l}" y1="${Y(v)}" x2="${W - pad.r}" y2="${Y(v)}" stroke="#eef1f5"/>
+      <text x="${pad.l - 6}" y="${Y(v) + 4}" text-anchor="end" font-size="11" fill="#8a93a0">${(v * 100).toFixed(2)}%</text>`).join("");
+  const xl = 5;
+  let xlabels = "";
+  for (let k = 0; k < xl; k++) {
+    const i = Math.round((hist.length - 1) * k / (xl - 1));
+    xlabels += `<text x="${X(i)}" y="${H - 6}" text-anchor="${k === 0 ? "start" : k === xl - 1 ? "end" : "middle"}" font-size="11" fill="#8a93a0">${hist[i].t}</text>`;
+  }
+  const zero = `<line x1="${pad.l}" y1="${Y(0)}" x2="${W - pad.r}" y2="${Y(0)}" stroke="#c9ced8" stroke-dasharray="4 4"/>`;
+  box.innerHTML = `<svg width="${W}" height="${H}" style="display:block">${grid}${zero}
+    ${line(qvals, "#7a5ea8", 1.2)}${line(vals, "#c0392b", 1.8)}${xlabels}</svg>
+    <div class="note" style="margin:2px 0 0">红：中位涨跌 · 紫：Q5 实时 · 共 ${hist.length} 个刷新点</div>`;
+}
+
+function renderHoldings(s) {
+  const rows = s.holdings || [];
+  $("holdNote").textContent = `共 ${rows.length} 只等权（前 20%）；Δ 为相对上一次模型重算的得分变化；${s.model_ts || "—"} 重算。`;
+  $("holdBody").innerHTML = rows.map(h => {
+    const d = h.delta, dr = h.drank;
+    const dTxt = d == null ? "—" : `<span class="${cls(d)}">${(d > 0 ? "▲" : d < 0 ? "▼" : "·")}${Math.abs(d).toFixed(4)}</span>`;
+    const rTxt = dr == null ? "—" : `<span class="${dr > 0 ? "up" : dr < 0 ? "down" : "flat"}">${dr > 0 ? "▲" : dr < 0 ? "▼" : "·"}${Math.abs(dr)}</span>`;
+    return `<tr>
+      <td class="mono">${h.code}</td><td>${h.name}</td>
+      <td class="mono">${h.price == null ? "—" : h.price.toFixed(2)}</td>
+      <td class="mono ${cls(h.pct)}">${sgn(h.pct)}</td>
+      <td class="mono">${(h.score >= 0 ? "+" : "") + h.score.toFixed(3)}</td>
+      <td class="mono">${h.rank ?? "—"}</td>
+      <td class="mono">${rTxt}</td>
+      <td class="mono">${dTxt}</td></tr>`;
+  }).join("");
+}
+
+function renderWeights(s) {
+  const ws = s.weights || [];
+  const mx = Math.max(...ws.map(w => Math.abs(w.w)), 1e-9);
+  $("weights").innerHTML = ws.map(w => {
+    const width = Math.max(1, Math.abs(w.w) / mx * 100);
+    const left = w.w >= 0 ? 50 : 50 - width / 2;
+    const delta = w.delta == null ? "" : (w.delta >= 0 ? "+" : "") + (w.delta * 1e4).toFixed(1);
+    return `<div class="wrow">
+      <div>${w.name}</div>
+      <div class="wbar"><i style="left:${w.w >= 0 ? 50 : left}%;width:${width / 2}%;background:${w.w >= 0 ? "#b03a2e" : "#2874a6"}"></i></div>
+      <div class="mono">${(w.w >= 0 ? "+" : "") + w.w.toFixed(4)}</div>
+      <div class="dn">${delta}</div></div>`;
+  }).join("");
+}
+
+function renderChanges(s) {
+  const c = s.changes || {};
+  const entered = (c.entered || []).map(n => `<li><span class="tag in">进入</span>${n}</li>`).join("");
+  const exited = (c.exited || []).map(n => `<li><span class="tag out">退出</span>${n}</li>`).join("");
+  $("chgList").innerHTML = (entered + exited) || (c.first
+    ? '<li style="color:#8a93a0">首次重算，暂无变化可比较；下一次重算后这里会显示前 10 名进出。</li>'
+    : '<li style="color:#8a93a0">最近一次重算没有前 10 名进出（正常，排名小幅移动）。</li>');
+  $("chgNote").textContent = c.as_of
+    ? (c.first ? `首次重算（截面 ${c.as_of}，有效 ${c.n_scores} 只）` : `相对上一次重算（截面 ${c.as_of}，有效 ${c.n_scores} 只）`)
+    : "等待第一次重算…";
+}
+
+function renderEvents(s) {
+  $("events").innerHTML = (s.events || []).slice(0, 30).map(e => `<li>${e}</li>`).join("");
+}
+
+async function tick() {
+  try {
+    const s = await (await fetch("/api/state", { cache: "no-store" })).json();
+    $("quoteTs").textContent = s.quote_ts || "—";
+    $("modelTs").textContent = s.model_ts || "—";
+    $("mkt").textContent = s.market === "open" ? "盘中" : s.market === "closed" ? "休市" : "—";
+    renderCards(s); chart(s); renderHoldings(s); renderWeights(s); renderChanges(s); renderEvents(s);
+  } catch (e) {
+    $("mkt").textContent = "连接中断";
+  }
+}
+tick();
+setInterval(tick, 3000);
+window.addEventListener("resize", () => tick());
+</script>
+</body>
+</html>

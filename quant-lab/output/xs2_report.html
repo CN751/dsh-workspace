@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>全市场截面模型（升级版）</title>
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #f1f5f9; color: #0f172a;
+        font: 15px/1.65 "Segoe UI", "Microsoft YaHei", Arial, sans-serif; }
+  main { max-width: 1060px; margin: 0 auto; padding: 36px 22px 64px; }
+  h1 { font-size: 30px; margin: 0 0 6px; letter-spacing: .5px; }
+  .sub { color: #475569; margin: 0 0 10px; }
+  .meta { color: #64748b; font-size: 12.5px; margin: 0 0 26px; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+           gap: 12px; margin-bottom: 28px; }
+  .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px;
+           padding: 14px 16px; box-shadow: 0 1px 2px rgba(15,23,42,.04); }
+  .card-label { font-size: 12px; color: #64748b; }
+  .card-value { font-size: 22px; font-weight: 700; margin: 2px 0; }
+  .card-hint { font-size: 11.5px; color: #94a3b8; }
+  section { background: #fff; border: 1px solid #e2e8f0; border-radius: 14px;
+            padding: 20px 22px; margin-bottom: 20px; }
+  section h2 { font-size: 17px; margin: 0 0 12px; }
+  .fig svg { width: 100%; height: auto; display: block; }
+  .caption { color: #64748b; font-size: 12.5px; margin: 10px 0 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  th, td { padding: 8px 10px; border-bottom: 1px solid #eef2f7; text-align: right; }
+  th:first-child, td:first-child { text-align: left; }
+  th { color: #475569; font-weight: 600; background: #f8fafc; }
+  tr:last-child td { border-bottom: 0; }
+  .tnote { color: #94a3b8; font-size: 12px; margin: 8px 0 0; }
+  .warn { background: #fffbeb; border: 1px solid #fde68a; border-radius: 14px;
+          padding: 18px 22px; }
+  .warn h2 { font-size: 16px; margin: 0 0 8px; color: #92400e; }
+  .warn li { color: #78350f; font-size: 13.5px; margin: 4px 0; }
+</style>
+</head>
+<body>
+<main>
+  <h1>全市场截面模型（升级版）</h1>
+  <div style="margin:14px 0 6px;padding:12px 14px;border-radius:10px;background:#fff4e5;border:1px solid #f0c27b;color:#7a4b00;font-size:13px;line-height:1.75">
+    <b>勘误（2026-12-14 补充）：</b>本页旧版模型的训练矩阵实际为 15 列（14 个命名因子 + 标准化市值残差 <code>size</code>），且「最新权重」把 <code>size</code> 的系数误标为 <code>ind_mom</code>，真实 <code>ind_mom</code> 系数未显示。指标数字保留为旧口径（含 <code>size</code> 列）；修正后的 14 因子口径（scikit-learn 梯度提升 + 净化时间序列 CV 调参）见 <a href="xs3_report.html">xs3_report.html</a>。
+  </div>
+  <p class="sub">800 只 A 股 · 14 因子中性化 · Ridge vs 梯度提升 · 多段验证</p>
+  <p class="meta">股票数：800 · 因子数：14 · 模型：Ridge α=30 / GBDT depth2×25 · 成本：10bp/边×换手</p>
+  <div class="cards"><div class="card"><div class="card-label">股票数</div><div class="card-value">800</div><div class="card-hint">市值前 800，雪球前复权</div></div><div class="card"><div class="card-label">样本外月份</div><div class="card-value">95</div><div class="card-hint">2019-01 至 2026-11</div></div><div class="card"><div class="card-label">Ridge IC</div><div class="card-value">+0.006</div><div class="card-hint">胜率 49%</div></div><div class="card"><div class="card-label">GBDT IC</div><div class="card-value">-0.012</div><div class="card-hint">胜率 41%</div></div><div class="card"><div class="card-label">Ridge Q5 年化</div><div class="card-value">+25.87%</div><div class="card-hint">超额 +4.26%/年</div></div><div class="card"><div class="card-label">Ridge Q5 Sharpe</div><div class="card-value">1.03</div><div class="card-hint">最大回撤 -27.8%</div></div></div>
+  <section><h2>模型 IC 对比</h2><div class="fig"><svg xmlns="http://www.w3.org/2000/svg" width="980" height="310" viewBox="0 0 980 310" font-family="Segoe UI, Microsoft YaHei, Arial, sans-serif">
+<rect width="980" height="310" fill="#ffffff"/>
+<text x="24" y="38" font-size="20" font-weight="700" fill="#0f172a">模型 IC 热力图（样本外，按年）</text>
+<text x="24" y="62" font-size="12.5" fill="#64748b">每格=该年各月截面 Spearman IC 均值；红=正，绿=负</text>
+<text x="200.1" y="104" font-size="12.5" fill="#64748b" text-anchor="middle">2019</text>
+<text x="300.4" y="104" font-size="12.5" fill="#64748b" text-anchor="middle">2020</text>
+<text x="400.6" y="104" font-size="12.5" fill="#64748b" text-anchor="middle">2021</text>
+<text x="500.9" y="104" font-size="12.5" fill="#64748b" text-anchor="middle">2022</text>
+<text x="601.1" y="104" font-size="12.5" fill="#64748b" text-anchor="middle">2023</text>
+<text x="701.4" y="104" font-size="12.5" fill="#64748b" text-anchor="middle">2024</text>
+<text x="801.6" y="104" font-size="12.5" fill="#64748b" text-anchor="middle">2025</text>
+<text x="901.9" y="104" font-size="12.5" fill="#64748b" text-anchor="middle">2026</text>
+<text x="24" y="138.5" font-size="13" fill="#0f172a">Ridge</text>
+<rect x="151.5" y="117.5" width="97.2" height="33.0" rx="2" fill="rgb(233,185,185)"/>
+<text x="200.1" y="138.5" font-size="12" fill="#1f2a44" text-anchor="middle">+0.014</text>
+<rect x="251.8" y="117.5" width="97.2" height="33.0" rx="2" fill="rgb(206,97,97)"/>
+<text x="300.4" y="138.5" font-size="12" fill="#ffffff" text-anchor="middle">+0.039</text>
+<rect x="352.0" y="117.5" width="97.2" height="33.0" rx="2" fill="rgb(158,202,175)"/>
+<text x="400.6" y="138.5" font-size="12" fill="#1f2a44" text-anchor="middle">-0.020</text>
+<rect x="452.2" y="117.5" width="97.2" height="33.0" rx="2" fill="rgb(206,228,214)"/>
+<text x="500.9" y="138.5" font-size="12" fill="#1f2a44" text-anchor="middle">-0.007</text>
+<rect x="552.5" y="117.5" width="97.2" height="33.0" rx="2" fill="rgb(196,223,206)"/>
+<text x="601.1" y="138.5" font-size="12" fill="#1f2a44" text-anchor="middle">-0.010</text>
+<rect x="652.8" y="117.5" width="97.2" height="33.0" rx="2" fill="rgb(244,220,220)"/>
+<text x="701.4" y="138.5" font-size="12" fill="#1f2a44" text-anchor="middle">+0.004</text>
+<rect x="753.0" y="117.5" width="97.2" height="33.0" rx="2" fill="rgb(201,80,80)"/>
+<text x="801.6" y="138.5" font-size="12" fill="#ffffff" text-anchor="middle">+0.043</text>
+<rect x="853.2" y="117.5" width="97.2" height="33.0" rx="2" fill="rgb(162,205,178)"/>
+<text x="901.9" y="138.5" font-size="12" fill="#1f2a44" text-anchor="middle">-0.019</text>
+<text x="24" y="174.5" font-size="13" fill="#0f172a">GBDT</text>
+<rect x="151.5" y="153.5" width="97.2" height="33.0" rx="2" fill="rgb(219,137,137)"/>
+<text x="200.1" y="174.5" font-size="12" fill="#1f2a44" text-anchor="middle">+0.027</text>
+<rect x="251.8" y="153.5" width="97.2" height="33.0" rx="2" fill="rgb(201,80,80)"/>
+<text x="300.4" y="174.5" font-size="12" fill="#ffffff" text-anchor="middle">+0.043</text>
+<rect x="352.0" y="153.5" width="97.2" height="33.0" rx="2" fill="rgb(126,185,148)"/>
+<text x="400.6" y="174.5" font-size="12" fill="#1f2a44" text-anchor="middle">-0.029</text>
+<rect x="452.2" y="153.5" width="97.2" height="33.0" rx="2" fill="rgb(81,161,111)"/>
+<text x="500.9" y="174.5" font-size="12" fill="#ffffff" text-anchor="middle">-0.042</text>
+<rect x="552.5" y="153.5" width="97.2" height="33.0" rx="2" fill="rgb(33,134,71)"/>
+<text x="601.1" y="174.5" font-size="12" fill="#ffffff" text-anchor="middle">-0.055</text>
+<rect x="652.8" y="153.5" width="97.2" height="33.0" rx="2" fill="rgb(218,135,135)"/>
+<text x="701.4" y="174.5" font-size="12" fill="#1f2a44" text-anchor="middle">+0.028</text>
+<rect x="753.0" y="153.5" width="97.2" height="33.0" rx="2" fill="rgb(229,241,234)"/>
+<text x="801.6" y="174.5" font-size="12" fill="#1f2a44" text-anchor="middle">-0.001</text>
+<rect x="853.2" y="153.5" width="97.2" height="33.0" rx="2" fill="rgb(90,165,118)"/>
+<text x="901.9" y="174.5" font-size="12" fill="#ffffff" text-anchor="middle">-0.039</text>
+<text x="24" y="210.5" font-size="13" fill="#0f172a">等权打分</text>
+<rect x="151.5" y="189.5" width="97.2" height="33.0" rx="2" fill="rgb(211,231,219)"/>
+<text x="200.1" y="210.5" font-size="12" fill="#1f2a44" text-anchor="middle">-0.006</text>
+<rect x="251.8" y="189.5" width="97.2" height="33.0" rx="2" fill="rgb(202,82,82)"/>
+<text x="300.4" y="210.5" font-size="12" fill="#ffffff" text-anchor="middle">+0.043</text>
+<rect x="352.0" y="189.5" width="97.2" height="33.0" rx="2" fill="rgb(75,157,106)"/>
+<text x="400.6" y="210.5" font-size="12" fill="#ffffff" text-anchor="middle">-0.043</text>
+<rect x="452.2" y="189.5" width="97.2" height="33.0" rx="2" fill="rgb(36,136,74)"/>
+<text x="500.9" y="210.5" font-size="12" fill="#ffffff" text-anchor="middle">-0.054</text>
+<rect x="552.5" y="189.5" width="97.2" height="33.0" rx="2" fill="rgb(169,208,183)"/>
+<text x="601.1" y="210.5" font-size="12" fill="#1f2a44" text-anchor="middle">-0.017</text>
+<rect x="652.8" y="189.5" width="97.2" height="33.0" rx="2" fill="rgb(157,202,173)"/>
+<text x="701.4" y="210.5" font-size="12" fill="#1f2a44" text-anchor="middle">-0.021</text>
+<rect x="753.0" y="189.5" width="97.2" height="33.0" rx="2" fill="rgb(181,215,194)"/>
+<text x="801.6" y="210.5" font-size="12" fill="#1f2a44" text-anchor="middle">-0.014</text>
+<rect x="853.2" y="189.5" width="97.2" height="33.0" rx="2" fill="rgb(59,149,93)"/>
+<text x="901.9" y="210.5" font-size="12" fill="#ffffff" text-anchor="middle">-0.048</text>
+<text x="24" y="250" font-size="12" fill="#64748b"><tspan fill="rgb(185,28,28)">■</tspan> 正 <tspan fill="rgb(21,128,61)">■</tspan> 负 · 颜色深浅=绝对值大小</text>
+<text x="24" y="288" font-size="12" fill="#64748b">完全样本外：每期只用之前的月份训练；800 只市值前个股、雪球前复权。</text>
+</svg></div><p class="caption">Ridge 平均 IC +0.006（胜率 49%），GBDT -0.012（胜率 41%）；|IC|&lt;0.03 属弱信号，符号年际翻转说明不稳定。</p></section><section><h2>分位收益</h2><div class="fig"><svg xmlns="http://www.w3.org/2000/svg" width="980" height="420" viewBox="0 0 980 420" font-family="Segoe UI, Microsoft YaHei, Arial, sans-serif">
+<rect width="980" height="420" fill="#ffffff"/>
+<text x="24" y="38" font-size="20" font-weight="700" fill="#0f172a">Ridge 打分分位 vs 下月收益</text>
+<text x="24" y="62" font-size="12.5" fill="#64748b">样本外 95 个月，10 组平均下月收益</text>
+<line x1="78" y1="325.4" x2="952" y2="325.4" stroke="#e2e8f0" stroke-width="1"/>
+<text x="68" y="329.9" font-size="12" fill="#64748b" text-anchor="end">0</text>
+<line x1="78" y1="256.3" x2="952" y2="256.3" stroke="#e2e8f0" stroke-width="1"/>
+<text x="68" y="260.8" font-size="12" fill="#64748b" text-anchor="end">+1.00%</text>
+<line x1="78" y1="187.1" x2="952" y2="187.1" stroke="#e2e8f0" stroke-width="1"/>
+<text x="68" y="191.6" font-size="12" fill="#64748b" text-anchor="end">+2.00%</text>
+<line x1="78" y1="117.9" x2="952" y2="117.9" stroke="#e2e8f0" stroke-width="1"/>
+<text x="68" y="122.4" font-size="12" fill="#64748b" text-anchor="end">+3.00%</text>
+<rect x="94.6" y="210.3" width="54.2" height="115.1" fill="#dc2626" opacity="0.88"/>
+<text x="121.7" y="204.3" font-size="11.5" fill="#dc2626" text-anchor="middle">+1.66%</text>
+<text x="121.7" y="378" font-size="12" fill="#64748b" text-anchor="middle">D1</text>
+<rect x="182.0" y="190.3" width="54.2" height="135.2" fill="#dc2626" opacity="0.88"/>
+<text x="209.1" y="184.3" font-size="11.5" fill="#dc2626" text-anchor="middle">+1.95%</text>
+<text x="209.1" y="378" font-size="12" fill="#64748b" text-anchor="middle">D2</text>
+<rect x="269.4" y="232.7" width="54.2" height="92.8" fill="#dc2626" opacity="0.88"/>
+<text x="296.5" y="226.7" font-size="11.5" fill="#dc2626" text-anchor="middle">+1.34%</text>
+<text x="296.5" y="378" font-size="12" fill="#64748b" text-anchor="middle">D3</text>
+<rect x="356.8" y="217.7" width="54.2" height="107.8" fill="#dc2626" opacity="0.88"/>
+<text x="383.9" y="211.7" font-size="11.5" fill="#dc2626" text-anchor="middle">+1.56%</text>
+<text x="383.9" y="378" font-size="12" fill="#64748b" text-anchor="middle">D4</text>
+<rect x="444.2" y="209.3" width="54.2" height="116.1" fill="#dc2626" opacity="0.88"/>
+<text x="471.3" y="203.3" font-size="11.5" fill="#dc2626" text-anchor="middle">+1.68%</text>
+<text x="471.3" y="378" font-size="12" fill="#64748b" text-anchor="middle">D5</text>
+<rect x="531.6" y="205.1" width="54.2" height="120.3" fill="#dc2626" opacity="0.88"/>
+<text x="558.7" y="199.1" font-size="11.5" fill="#dc2626" text-anchor="middle">+1.74%</text>
+<text x="558.7" y="378" font-size="12" fill="#64748b" text-anchor="middle">D6</text>
+<rect x="619.0" y="202.1" width="54.2" height="123.3" fill="#dc2626" opacity="0.88"/>
+<text x="646.1" y="196.1" font-size="11.5" fill="#dc2626" text-anchor="middle">+1.78%</text>
+<text x="646.1" y="378" font-size="12" fill="#64748b" text-anchor="middle">D7</text>
+<rect x="706.4" y="205.3" width="54.2" height="120.1" fill="#dc2626" opacity="0.88"/>
+<text x="733.5" y="199.3" font-size="11.5" fill="#dc2626" text-anchor="middle">+1.74%</text>
+<text x="733.5" y="378" font-size="12" fill="#64748b" text-anchor="middle">D8</text>
+<rect x="793.8" y="187.5" width="54.2" height="138.0" fill="#dc2626" opacity="0.88"/>
+<text x="820.9" y="181.5" font-size="11.5" fill="#dc2626" text-anchor="middle">+1.99%</text>
+<text x="820.9" y="378" font-size="12" fill="#64748b" text-anchor="middle">D9</text>
+<rect x="881.2" y="144.6" width="54.2" height="180.9" fill="#dc2626" opacity="0.88"/>
+<text x="908.3" y="138.6" font-size="11.5" fill="#dc2626" text-anchor="middle">+2.61%</text>
+<text x="908.3" y="378" font-size="12" fill="#64748b" text-anchor="middle">D10</text>
+<line x1="78" y1="325.4" x2="952" y2="325.4" stroke="#94a3b8" stroke-width="1"/>
+<text x="24" y="402" font-size="12" fill="#64748b">单调性越好，排序能力越强；本样本下见报告结论。</text>
+</svg></div><p class="caption">Ridge 十分位：D1 +1.66%，D10 +2.61%，D10−D1 +0.95%/月；单调性看柱高。</p></section><section><h2>组合净值</h2><div class="fig"><svg xmlns="http://www.w3.org/2000/svg" width="980" height="380" viewBox="0 0 980 380" font-family="Segoe UI, Microsoft YaHei, Arial, sans-serif">
+<rect width="980" height="380" fill="#ffffff"/>
+<text x="26" y="34" font-size="19" font-weight="700" fill="#0f172a">Q5 多头 vs 等权（样本外）</text>
+<text x="26" y="56" font-size="12" fill="#64748b">2019-01 至 2026-11，月度，10bp/边</text>
+<text x="26" y="98" font-size="11" fill="#64748b">净值</text>
+<line x1="88" y1="280.4" x2="954" y2="280.4" stroke="#e2e8f0" stroke-width="1"/>
+<text x="78" y="284.4" font-size="11" fill="#64748b" text-anchor="end">2.50</text>
+<line x1="88" y1="224.4" x2="954" y2="224.4" stroke="#e2e8f0" stroke-width="1"/>
+<text x="78" y="228.4" font-size="11" fill="#64748b" text-anchor="end">5.00</text>
+<line x1="88" y1="168.3" x2="954" y2="168.3" stroke="#e2e8f0" stroke-width="1"/>
+<text x="78" y="172.3" font-size="11" fill="#64748b" text-anchor="end">7.50</text>
+<line x1="88" y1="112.3" x2="954" y2="112.3" stroke="#e2e8f0" stroke-width="1"/>
+<text x="78" y="116.3" font-size="11" fill="#64748b" text-anchor="end">10.0</text>
+<polyline points="88.0,310.2 97.2,308.1 106.4,309.3 115.6,310.5 124.9,309.4 134.1,308.7 143.3,308.3 152.5,307.8 161.7,307.0 170.9,307.0 180.1,304.8 189.3,303.1 198.6,302.7 207.8,306.7 217.0,303.0 226.2,302.6 235.4,297.7 244.6,292.6 253.8,291.6 263.0,293.6 272.3,293.5 281.5,290.9 290.7,286.8 299.9,285.3 309.1,286.0 318.3,288.6 327.5,285.1 336.7,281.9 346.0,278.7 355.2,276.9 364.4,272.8 373.6,275.2 382.8,273.3 392.0,269.7 401.2,269.7 410.4,277.7 419.7,275.7 428.9,281.3 438.1,285.3 447.3,281.0 456.5,276.9 465.7,276.7 474.9,278.5 484.1,282.8 493.4,282.6 502.6,279.7 511.8,282.4 521.0,277.4 530.2,276.2 539.4,275.3 548.6,274.0 557.9,274.2 567.1,272.4 576.3,271.6 585.5,274.3 594.7,275.1 603.9,275.7 613.1,274.5 622.3,275.4 631.6,284.6 640.8,276.2 650.0,275.2 659.2,274.4 668.4,274.7 677.6,276.7 686.8,277.7 696.0,280.5 705.3,267.7 714.5,266.0 723.7,263.2 732.9,264.7 742.1,263.3 751.3,256.3 760.5,256.2 769.7,257.8 779.0,256.8 788.2,251.2 797.4,245.3 806.6,228.9 815.8,217.2 825.0,218.8 834.2,221.9 843.4,211.7 852.7,199.3 861.9,194.0 871.1,206.0 880.3,184.3 889.5,178.2 898.7,158.0 907.9,186.7 917.1,164.5 926.4,176.5 935.6,207.6 944.8,195.7 954.0,197.9" fill="none" stroke="#1f4e8c" stroke-width="2.0" stroke-linejoin="round"/>
+<polyline points="88.0,310.6 97.2,309.0 106.4,309.1 115.6,311.0 124.9,309.9 134.1,309.8 143.3,309.8 152.5,309.1 161.7,308.7 170.9,308.7 180.1,306.3 189.3,305.7 198.6,304.8 207.8,306.7 217.0,303.6 226.2,302.7 235.4,298.5 244.6,293.6 253.8,292.4 263.0,294.9 272.3,294.7 281.5,294.3 290.7,291.1 299.9,289.3 309.1,289.8 318.3,292.1 327.5,288.9 336.7,285.3 346.0,281.9 355.2,278.6 364.4,273.8 373.6,277.0 382.8,275.7 392.0,271.5 401.2,271.3 410.4,279.6 419.7,277.4 428.9,282.4 438.1,287.3 447.3,283.0 456.5,278.8 465.7,278.4 474.9,280.7 484.1,284.8 493.4,284.4 502.6,281.3 511.8,283.8 521.0,279.1 530.2,278.6 539.4,278.1 548.6,278.0 557.9,277.4 567.1,276.1 576.3,276.2 585.5,278.9 594.7,279.8 603.9,280.4 613.1,279.4 622.3,280.4 631.6,291.5 640.8,284.0 650.0,282.8 659.2,280.9 668.4,281.6 677.6,284.2 686.8,285.1 696.0,287.5 705.3,275.6 714.5,273.4 723.7,271.0 732.9,271.8 742.1,270.0 751.3,263.7 760.5,263.8 769.7,264.8 779.0,264.4 788.2,260.4 797.4,254.4 806.6,239.7 815.8,231.5 825.0,231.8 834.2,235.3 843.4,227.1 852.7,213.4 861.9,208.7 871.1,220.4 880.3,203.1 889.5,189.3 898.7,167.2 907.9,200.1 917.1,180.1 926.4,192.8 935.6,221.6 944.8,211.3 954.0,213.7" fill="none" stroke="#c0392b" stroke-width="2.0" stroke-linejoin="round"/>
+<polyline points="88.0,310.5 97.2,308.0 106.4,308.6 115.6,310.2 124.9,309.9 134.1,309.8 143.3,308.9 152.5,308.7 161.7,308.4 170.9,308.2 180.1,305.2 189.3,304.0 198.6,301.6 207.8,305.3 217.0,303.2 226.2,302.0 235.4,298.4 244.6,292.0 253.8,292.2 263.0,294.2 272.3,293.2 281.5,289.8 290.7,288.0 299.9,286.7 309.1,287.8 318.3,289.7 327.5,286.8 336.7,281.9 346.0,278.0 355.2,273.8 364.4,268.8 373.6,270.7 382.8,271.3 392.0,267.9 401.2,268.6 410.4,275.9 419.7,272.8 428.9,277.6 438.1,283.7 447.3,279.9 456.5,274.4 465.7,273.1 474.9,275.1 484.1,278.7 493.4,278.9 502.6,277.8 511.8,280.7 521.0,277.2 530.2,276.5 539.4,272.8 548.6,271.2 557.9,271.0 567.1,268.7 576.3,271.7 585.5,275.0 594.7,275.0 603.9,275.3 613.1,274.1 622.3,275.0 631.6,284.9 640.8,277.0 650.0,275.2 659.2,273.7 668.4,274.2 677.6,275.6 686.8,276.9 696.0,279.7 705.3,267.1 714.5,260.6 723.7,259.8 732.9,263.0 742.1,260.6 751.3,256.2 760.5,257.5 769.7,259.2 779.0,259.3 788.2,253.6 797.4,244.4 806.6,223.5 815.8,214.8 825.0,214.6 834.2,216.8 843.4,207.3 852.7,191.9 861.9,182.8 871.1,198.9 880.3,169.7 889.5,157.2 898.7,123.0 907.9,182.3 917.1,168.7 926.4,179.6 935.6,209.1 944.8,203.1 954.0,206.9" fill="none" stroke="#1f8a4c" stroke-width="2.0" stroke-linejoin="round"/>
+<polyline points="88.0,309.8 97.2,307.7 106.4,308.3 115.6,309.7 124.9,308.9 134.1,308.4 143.3,308.3 152.5,307.9 161.7,307.7 170.9,307.6 180.1,304.9 189.3,304.1 198.6,303.7 207.8,306.0 217.0,304.1 226.2,303.6 235.4,300.6 244.6,295.2 253.8,294.1 263.0,296.4 272.3,296.0 281.5,293.4 290.7,292.4 299.9,292.4 309.1,291.8 318.3,292.2 327.5,291.1 336.7,288.5 346.0,286.8 355.2,286.0 364.4,283.1 373.6,282.9 382.8,283.2 392.0,280.8 401.2,279.1 410.4,284.4 419.7,282.3 428.9,286.8 438.1,291.2 447.3,287.5 456.5,283.2 465.7,283.8 474.9,284.5 484.1,288.4 493.4,288.0 502.6,284.4 511.8,285.9 521.0,282.0 530.2,280.8 539.4,279.5 548.6,279.2 557.9,280.1 567.1,279.0 576.3,277.7 585.5,280.6 594.7,280.8 603.9,281.6 613.1,281.3 622.3,282.0 631.6,288.3 640.8,281.8 650.0,281.2 659.2,279.6 668.4,279.8 677.6,281.9 686.8,281.9 696.0,284.3 705.3,272.5 714.5,270.9 723.7,269.6 732.9,269.9 742.1,270.2 751.3,267.0 760.5,266.9 769.7,269.1 779.0,268.0 788.2,264.4 797.4,259.3 806.6,249.1 815.8,244.1 825.0,243.4 834.2,245.7 843.4,240.8 852.7,232.6 861.9,228.4 871.1,236.5 880.3,226.0 889.5,224.2 898.7,220.0 907.9,225.4 917.1,219.9 926.4,225.3 935.6,235.4 944.8,230.7 954.0,230.9" fill="none" stroke="#8e44ad" stroke-width="2.0" stroke-linejoin="round"/>
+<text x="88.0" y="346" font-size="11" fill="#64748b" text-anchor="middle">2019-01</text>
+<text x="207.8" y="346" font-size="11" fill="#64748b" text-anchor="middle">2020-02</text>
+<text x="336.7" y="346" font-size="11" fill="#64748b" text-anchor="middle">2021-04</text>
+<text x="456.5" y="346" font-size="11" fill="#64748b" text-anchor="middle">2022-05</text>
+<text x="585.5" y="346" font-size="11" fill="#64748b" text-anchor="middle">2023-07</text>
+<text x="705.3" y="346" font-size="11" fill="#64748b" text-anchor="middle">2024-08</text>
+<text x="834.2" y="346" font-size="11" fill="#64748b" text-anchor="middle">2025-10</text>
+<text x="954.0" y="346" font-size="11" fill="#64748b" text-anchor="middle">2026-11</text>
+<line x1="88" y1="80" x2="106" y2="80" stroke="#1f4e8c" stroke-width="3"/>
+<text x="112" y="84" font-size="12" fill="#0f172a">Q5 Ridge</text>
+<line x1="226" y1="80" x2="244" y2="80" stroke="#c0392b" stroke-width="3"/>
+<text x="250" y="84" font-size="12" fill="#0f172a">Q5 GBDT</text>
+<line x1="351" y1="80" x2="369" y2="80" stroke="#1f8a4c" stroke-width="3"/>
+<text x="375" y="84" font-size="12" fill="#0f172a">Q5 等权打分</text>
+<line x1="476" y1="80" x2="494" y2="80" stroke="#8e44ad" stroke-width="3"/>
+<text x="500" y="84" font-size="12" fill="#0f172a">等权基准</text>
+<text x="26" y="366" font-size="10.5" fill="#64748b">月度调仓，成本按换手 10bp/边；未考虑涨跌停、冲击与税费。</text>
+</svg></div><p class="caption">Q5 Ridge 年化 +25.87% vs 等权 +21.62%；Sharpe 1.03 vs 1.08；最大回撤 -27.8%。</p></section><section><h2>单因子 IC</h2><div class="fig"><svg xmlns="http://www.w3.org/2000/svg" width="980" height="420" viewBox="0 0 980 420" font-family="Segoe UI, Microsoft YaHei, Arial, sans-serif">
+<rect width="980" height="420" fill="#ffffff"/>
+<text x="24" y="38" font-size="20" font-weight="700" fill="#0f172a">单因子 IC（全样本，月度截面）</text>
+<text x="24" y="62" font-size="12.5" fill="#64748b">中性化后因子与下月收益的 Spearman 相关均值</text>
+<line x1="78" y1="299.0" x2="952" y2="299.0" stroke="#e2e8f0" stroke-width="1"/>
+<text x="68" y="303.5" font-size="12" fill="#64748b" text-anchor="end">-0.020</text>
+<line x1="78" y1="230.4" x2="952" y2="230.4" stroke="#e2e8f0" stroke-width="1"/>
+<text x="68" y="234.9" font-size="12" fill="#64748b" text-anchor="end">0</text>
+<line x1="78" y1="161.8" x2="952" y2="161.8" stroke="#e2e8f0" stroke-width="1"/>
+<text x="68" y="166.3" font-size="12" fill="#64748b" text-anchor="end">+0.020</text>
+<rect x="89.9" y="230.4" width="38.7" height="30.2" fill="#16a34a" opacity="0.88"/>
+<text x="109.2" y="276.6" font-size="11.5" fill="#16a34a" text-anchor="middle">-0.009</text>
+<text x="109.2" y="378" font-size="12" fill="#64748b" text-anchor="middle">mom12_1</text>
+<rect x="152.3" y="230.4" width="38.7" height="33.4" fill="#16a34a" opacity="0.88"/>
+<text x="171.6" y="279.8" font-size="11.5" fill="#16a34a" text-anchor="middle">-0.010</text>
+<text x="171.6" y="378" font-size="12" fill="#64748b" text-anchor="middle">mom6_1</text>
+<rect x="214.7" y="230.4" width="38.7" height="89.4" fill="#16a34a" opacity="0.88"/>
+<text x="234.1" y="335.8" font-size="11.5" fill="#16a34a" text-anchor="middle">-0.026</text>
+<text x="234.1" y="378" font-size="12" fill="#64748b" text-anchor="middle">rev1m</text>
+<rect x="277.1" y="230.4" width="38.7" height="66.8" fill="#16a34a" opacity="0.88"/>
+<text x="296.5" y="313.2" font-size="11.5" fill="#16a34a" text-anchor="middle">-0.019</text>
+<text x="296.5" y="378" font-size="12" fill="#64748b" text-anchor="middle">rev1w</text>
+<rect x="339.6" y="230.4" width="38.7" height="79.0" fill="#16a34a" opacity="0.88"/>
+<text x="358.9" y="325.4" font-size="11.5" fill="#16a34a" text-anchor="middle">-0.023</text>
+<text x="358.9" y="378" font-size="12" fill="#64748b" text-anchor="middle">vol20</text>
+<rect x="402.0" y="230.4" width="38.7" height="95.1" fill="#16a34a" opacity="0.88"/>
+<text x="421.4" y="341.4" font-size="11.5" fill="#16a34a" text-anchor="middle">-0.028</text>
+<text x="421.4" y="378" font-size="12" fill="#64748b" text-anchor="middle">vol60</text>
+<rect x="464.4" y="230.4" width="38.7" height="4.8" fill="#16a34a" opacity="0.88"/>
+<text x="483.8" y="251.2" font-size="11.5" fill="#16a34a" text-anchor="middle">-0.001</text>
+<text x="483.8" y="378" font-size="12" fill="#64748b" text-anchor="middle">volratio</text>
+<rect x="526.9" y="230.4" width="38.7" height="56.9" fill="#16a34a" opacity="0.88"/>
+<text x="546.2" y="303.3" font-size="11.5" fill="#16a34a" text-anchor="middle">-0.017</text>
+<text x="546.2" y="378" font-size="12" fill="#64748b" text-anchor="middle">rsi14</text>
+<rect x="589.3" y="230.4" width="38.7" height="71.4" fill="#16a34a" opacity="0.88"/>
+<text x="608.6" y="317.8" font-size="11.5" fill="#16a34a" text-anchor="middle">-0.021</text>
+<text x="608.6" y="378" font-size="12" fill="#64748b" text-anchor="middle">ma_gap</text>
+<rect x="651.7" y="230.4" width="38.7" height="9.7" fill="#16a34a" opacity="0.88"/>
+<text x="671.1" y="256.1" font-size="11.5" fill="#16a34a" text-anchor="middle">-0.003</text>
+<text x="671.1" y="378" font-size="12" fill="#64748b" text-anchor="middle">beta252</text>
+<rect x="714.1" y="230.4" width="38.7" height="31.1" fill="#16a34a" opacity="0.88"/>
+<text x="733.5" y="277.5" font-size="11.5" fill="#16a34a" text-anchor="middle">-0.009</text>
+<text x="733.5" y="378" font-size="12" fill="#64748b" text-anchor="middle">skew60</text>
+<rect x="776.6" y="230.4" width="38.7" height="70.1" fill="#16a34a" opacity="0.88"/>
+<text x="795.9" y="316.4" font-size="11.5" fill="#16a34a" text-anchor="middle">-0.020</text>
+<text x="795.9" y="378" font-size="12" fill="#64748b" text-anchor="middle">max20</text>
+<rect x="839.0" y="144.6" width="38.7" height="85.8" fill="#dc2626" opacity="0.88"/>
+<text x="858.4" y="138.6" font-size="11.5" fill="#dc2626" text-anchor="middle">+0.025</text>
+<text x="858.4" y="378" font-size="12" fill="#64748b" text-anchor="middle">illiq</text>
+<rect x="901.4" y="230.4" width="38.7" height="30.3" fill="#16a34a" opacity="0.88"/>
+<text x="920.8" y="276.7" font-size="11.5" fill="#16a34a" text-anchor="middle">-0.009</text>
+<text x="920.8" y="378" font-size="12" fill="#64748b" text-anchor="middle">ind_mom</text>
+<line x1="78" y1="230.4" x2="952" y2="230.4" stroke="#94a3b8" stroke-width="1"/>
+<text x="24" y="402" font-size="12" fill="#64748b">IC 绝对值多小于 0.03，单因子信号弱；合成后见热力图。</text>
+</svg></div><p class="caption">中性化后单因子 IC 最大绝对值 0.028（vol60）；方向在不同年份翻转。</p></section><section><h2>模型结构</h2><div class="fig"><svg xmlns="http://www.w3.org/2000/svg" width="980" height="760" viewBox="0 0 980 760" font-family="Segoe UI, Microsoft YaHei, Arial, sans-serif">
+<rect width="980" height="760" fill="#ffffff"/>
+<text x="24" y="38" font-size="20" font-weight="700" fill="#0f172a">升级版模型结构（最新权重）</text>
+<text x="24" y="62" font-size="12.5" fill="#64748b">中性化因子 → Ridge 训练 → 打分分组（2026-11）</text>
+<defs><marker id="ar" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 z" fill="#94a3b8"/></marker></defs>
+<rect x="32" y="96" width="250" height="34" rx="6" fill="#f8fafc" stroke="#cbd5e1"/>
+<text x="44" y="118" font-size="13" fill="#0f172a">mom12_1</text>
+<text x="270" y="118" font-size="13" font-weight="600" fill="#dc2626" text-anchor="end">w=+0.003</text>
+<rect x="32" y="137" width="250" height="34" rx="6" fill="#f8fafc" stroke="#cbd5e1"/>
+<text x="44" y="159" font-size="13" fill="#0f172a">mom6_1</text>
+<text x="270" y="159" font-size="13" font-weight="600" fill="#dc2626" text-anchor="end">w=+0.002</text>
+<rect x="32" y="178" width="250" height="34" rx="6" fill="#f8fafc" stroke="#cbd5e1"/>
+<text x="44" y="200" font-size="13" fill="#0f172a">rev1m</text>
+<text x="270" y="200" font-size="13" font-weight="600" fill="#16a34a" text-anchor="end">w=-0.025</text>
+<rect x="32" y="219" width="250" height="34" rx="6" fill="#f8fafc" stroke="#cbd5e1"/>
+<text x="44" y="241" font-size="13" fill="#0f172a">rev1w</text>
+<text x="270" y="241" font-size="13" font-weight="600" fill="#16a34a" text-anchor="end">w=-0.013</text>
+<rect x="32" y="260" width="250" height="34" rx="6" fill="#f8fafc" stroke="#cbd5e1"/>
+<text x="44" y="282" font-size="13" fill="#0f172a">vol20</text>
+<text x="270" y="282" font-size="13" font-weight="600" fill="#dc2626" text-anchor="end">w=+0.013</text>
+<rect x="32" y="301" width="250" height="34" rx="6" fill="#f8fafc" stroke="#cbd5e1"/>
+<text x="44" y="323" font-size="13" fill="#0f172a">vol60</text>
+<text x="270" y="323" font-size="13" font-weight="600" fill="#16a34a" text-anchor="end">w=-0.005</text>
+<rect x="32" y="342" width="250" height="34" rx="6" fill="#f8fafc" stroke="#cbd5e1"/>
+<text x="44" y="364" font-size="13" fill="#0f172a">volratio</text>
+<text x="270" y="364" font-size="13" font-weight="600" fill="#dc2626" text-anchor="end">w=+0.016</text>
+<rect x="32" y="383" width="250" height="34" rx="6" fill="#f8fafc" stroke="#cbd5e1"/>
+<text x="44" y="405" font-size="13" fill="#0f172a">rsi14</text>
+<text x="270" y="405" font-size="13" font-weight="600" fill="#dc2626" text-anchor="end">w=+0.031</text>
+<rect x="32" y="424" width="250" height="34" rx="6" fill="#f8fafc" stroke="#cbd5e1"/>
+<text x="44" y="446" font-size="13" fill="#0f172a">ma_gap</text>
+<text x="270" y="446" font-size="13" font-weight="600" fill="#16a34a" text-anchor="end">w=-0.013</text>
+<rect x="32" y="465" width="250" height="34" rx="6" fill="#f8fafc" stroke="#cbd5e1"/>
+<text x="44" y="487" font-size="13" fill="#0f172a">beta252</text>
+<text x="270" y="487" font-size="13" font-weight="600" fill="#dc2626" text-anchor="end">w=+0.030</text>
+<rect x="32" y="506" width="250" height="34" rx="6" fill="#f8fafc" stroke="#cbd5e1"/>
+<text x="44" y="528" font-size="13" fill="#0f172a">skew60</text>
+<text x="270" y="528" font-size="13" font-weight="600" fill="#dc2626" text-anchor="end">w=+0.004</text>
+<rect x="32" y="547" width="250" height="34" rx="6" fill="#f8fafc" stroke="#cbd5e1"/>
+<text x="44" y="569" font-size="13" fill="#0f172a">max20</text>
+<text x="270" y="569" font-size="13" font-weight="600" fill="#16a34a" text-anchor="end">w=-0.005</text>
+<rect x="32" y="588" width="250" height="34" rx="6" fill="#f8fafc" stroke="#cbd5e1"/>
+<text x="44" y="610" font-size="13" fill="#0f172a">illiq</text>
+<text x="270" y="610" font-size="13" font-weight="600" fill="#dc2626" text-anchor="end">w=+0.032</text>
+<rect x="32" y="629" width="250" height="34" rx="6" fill="#f8fafc" stroke="#cbd5e1"/>
+<text x="44" y="651" font-size="13" fill="#0f172a">ind_mom</text>
+<text x="270" y="651" font-size="13" font-weight="600" fill="#dc2626" text-anchor="end">w=+0.005</text>
+<path d="M 282 113.0 H 300 V 646.0 H 282" fill="none" stroke="#94a3b8" stroke-width="1.2"/>
+<line x1="300" y1="113.0" x2="336" y2="113.0" stroke="#94a3b8" stroke-width="1.2" marker-end="url(#ar)"/>
+<rect x="340" y="108" width="210" height="62" rx="8" fill="#f1f5f9" stroke="#cbd5e1"/>
+<text x="445.0" y="133" font-size="13.5" font-weight="600" fill="#0f172a" text-anchor="middle">截面标准化</text>
+<text x="445.0" y="153" font-size="11.5" fill="#64748b" text-anchor="middle">winsor 2.5% → z-score</text>
+<rect x="340" y="206" width="210" height="62" rx="8" fill="#f1f5f9" stroke="#cbd5e1"/>
+<text x="445.0" y="231" font-size="13.5" font-weight="600" fill="#0f172a" text-anchor="middle">Ridge 合成权重</text>
+<text x="445.0" y="251" font-size="11.5" fill="#64748b" text-anchor="middle">α=30，每期重训</text>
+<rect x="612" y="108" width="336" height="62" rx="8" fill="#f1f5f9" stroke="#cbd5e1"/>
+<text x="780.0" y="133" font-size="13.5" font-weight="600" fill="#0f172a" text-anchor="middle">综合得分</text>
+<text x="780.0" y="153" font-size="11.5" fill="#64748b" text-anchor="middle">score = Σ wᵢ · zᵢ</text>
+<rect x="612" y="206" width="336" height="62" rx="8" fill="#f1f5f9" stroke="#cbd5e1"/>
+<text x="780.0" y="231" font-size="13.5" font-weight="600" fill="#0f172a" text-anchor="middle">五分组 · Q5 多头</text>
+<text x="780.0" y="251" font-size="11.5" fill="#64748b" text-anchor="middle">每月末换仓，等权持有</text>
+<line x1="550" y1="139" x2="606" y2="139" stroke="#94a3b8" stroke-width="1.2" marker-end="url(#ar)"/>
+<line x1="445" y1="174" x2="445" y2="202" stroke="#94a3b8" stroke-width="1.2" marker-end="url(#ar)"/>
+<line x1="552" y1="237" x2="608" y2="162" stroke="#94a3b8" stroke-width="1.2" marker-end="url(#ar)"/>
+<line x1="780" y1="170" x2="780" y2="202" stroke="#94a3b8" stroke-width="1.2" marker-end="url(#ar)"/>
+<text x="24" y="740" font-size="12" fill="#64748b">权重为 z-score 单位；样本外预测只用于排序。</text>
+</svg></div><p class="caption">权重为 z-score 单位；Ridge 收缩使权重整体偏小，组合接近等权。</p></section>
+  <section><h2>组合绩效（样本外）</h2><table><thead><tr><th>组合</th><th>年化收益</th><th>年化波动</th><th>Sharpe</th><th>最大回撤</th><th>月胜率</th></tr></thead><tbody><tr><td>Q5 Ridge</td><td>+25.87%</td><td>+25.78%</td><td>1.03</td><td>-27.8%</td><td>66%</td></tr><tr><td>Q5 GBDT</td><td>+23.97%</td><td>+26.72%</td><td>0.94</td><td>-32.2%</td><td>64%</td></tr><tr><td>Q5 等权打分</td><td>+24.80%</td><td>+28.18%</td><td>0.94</td><td>-40.3%</td><td>62%</td></tr><tr><td>等权基准</td><td>+21.62%</td><td>+19.98%</td><td>1.08</td><td>-21.0%</td><td>66%</td></tr></tbody></table><p class="tnote">月度复利；成本=换手×2×10bp；未计税费与冲击。</p></section><section><h2>多段 walk-forward（训练到该月末，测试随后 12 个月）</h2><table><thead><tr><th>训练截止</th><th>Ridge IC</th><th>GBDT IC</th><th>测试月数</th></tr></thead><tbody><tr><td>2022-12-31</td><td>-0.018</td><td>-0.071</td><td>12</td></tr><tr><td>2023-12-31</td><td>+0.012</td><td>+0.028</td><td>12</td></tr><tr><td>2024-12-31</td><td>+0.047</td><td>—</td><td>12</td></tr><tr><td>2025-12-31</td><td>-0.019</td><td>-0.007</td><td>11</td></tr><tr><td>全段</td><td>+0.006</td><td>-0.012</td><td>95</td></tr></tbody></table><p class="tnote">分段测试用来检查单一路径的偶然性。</p></section>
+  <section class="warn"><h2>边界与风险提示</h2><ul><li>数据：雪球前复权日线（2018-01 起，市值前 800 只，2026-12 时点名单），行业为雪球 F10 行业（少于 5 只的并入其他）；存在幸存者/时点偏差，不是投资建议。</li><li>与旧版相比：扩展到 800 只、因子中性化（行业+市值）、加入手写梯度提升树、多段 walk-forward 验证；未做交易摩擦细化。</li><li>Ridge/GBDT 的 IC 都不显著，说明在这个样本上「更好的模型」未必带来更高换手收益；这正是需要如实报告的结论。</li></ul></section>
+</main>
+</body>
+</html>

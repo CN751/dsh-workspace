@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="420" viewBox="0 0 980 420" font-family="Segoe UI, Microsoft YaHei, Arial, sans-serif">
+<rect width="980" height="420" fill="#ffffff"/>
+<text x="24" y="38" font-size="20" font-weight="700" fill="#0f172a">模型得分分位 vs 下月收益（样本外）</text>
+<text x="24" y="62" font-size="12.5" fill="#64748b">按每月得分分 10 组，取各组下月平均收益；70 个样本外月份</text>
+<line x1="78" y1="325.4" x2="952" y2="325.4" stroke="#e2e8f0" stroke-width="1"/>
+<text x="68" y="329.9" font-size="12" fill="#64748b" text-anchor="end">0</text>
+<line x1="78" y1="225.2" x2="952" y2="225.2" stroke="#e2e8f0" stroke-width="1"/>
+<text x="68" y="229.7" font-size="12" fill="#64748b" text-anchor="end">+1.00%</text>
+<line x1="78" y1="124.9" x2="952" y2="124.9" stroke="#e2e8f0" stroke-width="1"/>
+<text x="68" y="129.4" font-size="12" fill="#64748b" text-anchor="end">+2.00%</text>
+<rect x="94.6" y="208.0" width="54.2" height="117.4" fill="#dc2626" opacity="0.88"/>
+<text x="121.7" y="202.0" font-size="11.5" fill="#dc2626" text-anchor="middle">+1.17%</text>
+<text x="121.7" y="378" font-size="12" fill="#64748b" text-anchor="middle">D1</text>
+<rect x="182.0" y="283.5" width="54.2" height="41.9" fill="#dc2626" opacity="0.88"/>
+<text x="209.1" y="277.5" font-size="11.5" fill="#dc2626" text-anchor="middle">+0.42%</text>
+<text x="209.1" y="378" font-size="12" fill="#64748b" text-anchor="middle">D2</text>
+<rect x="269.4" y="240.6" width="54.2" height="84.9" fill="#dc2626" opacity="0.88"/>
+<text x="296.5" y="234.6" font-size="11.5" fill="#dc2626" text-anchor="middle">+0.85%</text>
+<text x="296.5" y="378" font-size="12" fill="#64748b" text-anchor="middle">D3</text>
+<rect x="356.8" y="266.9" width="54.2" height="58.6" fill="#dc2626" opacity="0.88"/>
+<text x="383.9" y="260.9" font-size="11.5" fill="#dc2626" text-anchor="middle">+0.58%</text>
+<text x="383.9" y="378" font-size="12" fill="#64748b" text-anchor="middle">D4</text>
+<rect x="444.2" y="254.3" width="54.2" height="71.2" fill="#dc2626" opacity="0.88"/>
+<text x="471.3" y="248.3" font-size="11.5" fill="#dc2626" text-anchor="middle">+0.71%</text>
+<text x="471.3" y="378" font-size="12" fill="#64748b" text-anchor="middle">D5</text>
+<rect x="531.6" y="235.7" width="54.2" height="89.8" fill="#dc2626" opacity="0.88"/>
+<text x="558.7" y="229.7" font-size="11.5" fill="#dc2626" text-anchor="middle">+0.90%</text>
+<text x="558.7" y="378" font-size="12" fill="#64748b" text-anchor="middle">D6</text>
+<rect x="619.0" y="222.6" width="54.2" height="102.9" fill="#dc2626" opacity="0.88"/>
+<text x="646.1" y="216.6" font-size="11.5" fill="#dc2626" text-anchor="middle">+1.03%</text>
+<text x="646.1" y="378" font-size="12" fill="#64748b" text-anchor="middle">D7</text>
+<rect x="706.4" y="214.0" width="54.2" height="111.5" fill="#dc2626" opacity="0.88"/>
+<text x="733.5" y="208.0" font-size="11.5" fill="#dc2626" text-anchor="middle">+1.11%</text>
+<text x="733.5" y="378" font-size="12" fill="#64748b" text-anchor="middle">D8</text>
+<rect x="793.8" y="181.9" width="54.2" height="143.5" fill="#dc2626" opacity="0.88"/>
+<text x="820.9" y="175.9" font-size="11.5" fill="#dc2626" text-anchor="middle">+1.43%</text>
+<text x="820.9" y="378" font-size="12" fill="#64748b" text-anchor="middle">D9</text>
+<rect x="881.2" y="144.6" width="54.2" height="180.9" fill="#dc2626" opacity="0.88"/>
+<text x="908.3" y="138.6" font-size="11.5" fill="#dc2626" text-anchor="middle">+1.80%</text>
+<text x="908.3" y="378" font-size="12" fill="#64748b" text-anchor="middle">D10</text>
+<line x1="78" y1="325.4" x2="952" y2="325.4" stroke="#94a3b8" stroke-width="1"/>
+<text x="24" y="402" font-size="12" fill="#64748b">单调性越好，说明打分对截面排序越有用；D10-D1 的差即多空组合的月均收益。</text>
+</svg>
