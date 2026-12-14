@@ -9,7 +9,7 @@
 
 import { collectSession } from './lib/stats.js'
 import { aggregate, detectOutliers } from './lib/agg.js'
-import { attributeRows, buildAttribution, findProfileDir } from './lib/attribution.js'
+import { attributeRows, buildAttribution, findProfileDir, resolveOwners } from './lib/attribution.js'
 import { renderAttribution, renderOutliers, renderReport, renderSession } from './lib/render.js'
 
 export const inject = ['tools']
@@ -233,13 +233,13 @@ export function apply(ctx, deps = {}) {
       defineTool({
         name: 'telemetry_plugins',
         description:
-          'Attribute tool usage and result size to the plugin that provides each tool across recent sessions, answering "which plugin eats my context". Owner is mcp:<server> for MCP tools, else the single installed bundle that declares the tool in its source, else core (host). Set map:true to print the whole tool → owner mapping, fresh:true to rescan the profile.',
+          'Attribute tool usage and result size to the plugin that provides each tool across recent sessions, answering "which plugin eats my context". Owner is mcp:<server> for MCP tools, else the installed bundle that declares the tool (source literal or matching live description), else host when the definition ships inside DSH, else unknown. Set map:true to print the whole tool → owner mapping, fresh:true to rescan.',
         parameters: {
           sessions: { type: 'number', description: 'Most recent N sessions to include, 1-50. Defaults to 10.' },
           cwd: { type: 'string', description: 'Only sessions whose working directory contains this substring (case-insensitive).' },
           days: { type: 'number', description: 'Only sessions created within the last N days, 1-365.' },
           limit: { type: 'number', description: 'Maximum owner rows, 1-50. Defaults to 10.' },
-          map: { type: 'boolean', description: 'Also print the full tool → declaring-bundle mapping with evidence file. Defaults to false.' },
+          map: { type: 'boolean', description: 'Also print the full tool → owner mapping with evidence file. Defaults to false.' },
           fresh: { type: 'boolean', description: 'Ignore the cached attribution map and rescan installed bundles. Defaults to false.' },
         },
         output,
@@ -259,14 +259,14 @@ export function apply(ctx, deps = {}) {
               ? buildAttribution(profileDir, { fresh: Boolean(args && args.fresh) })
               : { tools: new Map(), bundles: 0, scanned: 0, ambiguous: 0 }
             const agg = aggregate(result.stats)
-            const { rows, totalOut } = attributeRows(agg.tools, attribution)
-            const observed = new Set(agg.tools.map((row) => row.name))
+            const names = agg.tools.map((row) => row.name)
+            const owners = await resolveOwners(ctx, exec, names, attribution, { fresh: Boolean(args && args.fresh) })
+            const { rows, totalOut } = attributeRows(agg.tools, owners)
             const map = []
             if (args && args.map) {
-              for (const tool of [...attribution.tools.keys()].sort()) {
-                if (!observed.has(tool)) continue
+              for (const tool of [...names].sort()) {
                 const entry = attribution.tools.get(tool)
-                map.push({ tool, owner: entry.bundle, file: entry.file, ambiguous: Boolean(entry.ambiguous) })
+                map.push({ tool, owner: owners.get(tool) ?? 'unknown', file: entry && entry.file ? entry.file : '', ambiguous: Boolean(entry && entry.ambiguous) })
               }
             }
             const value = {
@@ -275,7 +275,7 @@ export function apply(ctx, deps = {}) {
               until: agg.until,
               scope: scopeNote(result, options),
               bundles: attribution.bundles,
-              mapped: [...attribution.tools.keys()].filter((tool) => observed.has(tool)).length,
+              mapped: names.filter((name) => owners.get(name) !== 'unknown').length,
               totalTools: agg.tools.length,
               ambiguous: attribution.ambiguous,
               owners: rows.map((row) => ({

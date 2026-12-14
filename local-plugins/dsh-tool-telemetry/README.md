@@ -42,19 +42,20 @@ warnings
 Attribution answers the next question — who owns those calls:
 
 ```text
-tool attribution · 18 session(s) · 2026-12-12 21:34 → 2026-12-14 12:34
-mapping  39 bundle(s) scanned · 19 of 28 tool(s) attributed
+tool attribution · 20 session(s) · 2026-12-12 21:33 → 2026-12-14 12:34
+mapping  39 bundle(s) scanned · 31 of 31 tool(s) attributed
 
 owner                  calls  err     out  share  avg out
 ---------------------  -----  ---  ------  -----  -------
-core                     519   22   1.07M  74.4%     2.1k
-@xiaoso/dsh-tool-plus    301    4  340.1k  23.6%     1.1k
-dsh-tool-telemetry         8    -   11.7k   0.8%     1.5k
-dsh-undo-savepoint         4    -   11.0k   0.8%     2.7k
+host                     749   28   1.45M  75.0%     1.9k
+@xiaoso/dsh-tool-plus    466    5  421.2k  21.8%      903
+dsh-tool-telemetry        23    -   38.0k   2.0%     1.7k
+dsh-undo-savepoint         4    -   11.0k   0.6%     2.7k
+billion-context            9    -    7.8k   0.4%      871
 ...
 ```
 
-Owners are inferred: `mcp__<server>__*` goes to that server, other tools to the single installed bundle whose source declares them, and host-provided tools show as `core`. `map:true` prints the tool → bundle mapping with its evidence file.
+Owners are inferred: `mcp__<server>__*` goes to that server; other tools go to the single installed bundle that declares them (statically, or by matching the live tool description when the bundle registers the tool dynamically); `host` means the tool definition ships inside DSH itself; `unknown` means nothing could prove the owner, and the tool is never guessed into a plugin. `map:true` prints the tool → owner mapping with its evidence file.
 
 ## Install
 
@@ -89,12 +90,12 @@ Requirements:
 - "Repeated call" means byte-identical `arguments` (after JSON serialisation by the model), not semantic equivalence.
 - Latency is measured from `tool/call` to `tool/result` timestamps in the log, so it includes queueing and any approval wait.
 - Reading 50 long sessions can take several seconds; lower `sessions` for interactive use.
-- Owner attribution scans installed bundle sources once per 10 minutes (first call a few seconds); `fresh:true` rescans. Tools whose definition cannot be matched unambiguously are reported as `core`, not guessed.
+- Owner attribution scans installed bundle sources (and the host's `app.asar` tool definitions) once per 10 minutes; the first call takes a few seconds, `fresh:true` rescans. Tools whose definition cannot be matched unambiguously are reported as `unknown`, not guessed.
 
 ## Development
 
 ```bash
-node --test                 # 27 unit tests over the pure analysis/format layers
+node --test                 # 36 unit tests over the pure analysis/format layers
 node scripts/verify-plugin.mjs   # registers the tools against a fake ctx + fake sessionQuery
 node --check index.js       # or: npm run check
 ```

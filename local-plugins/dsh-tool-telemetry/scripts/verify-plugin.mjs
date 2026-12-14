@@ -95,7 +95,7 @@ async function main() {
   check('telemetry_plugins groups calls per owner', () => {
     assert.match(attribution, /tool attribution · 3 session\(s\)/)
     assert.match(attribution, /0 bundle\(s\) scanned/)
-    assert.match(attribution, /core\s+6\s+1\s+/)
+    assert.match(attribution, /unknown\s+6\s+1\s+/)
     assert.match(attribution, /note: owner is inferred/)
   })
   delete process.env.DSH_TOOL_TELEMETRY_PROFILE

@@ -6,14 +6,14 @@
  *  - `mcp__<server>__...` tools belong to that MCP server;
  *  - a tool whose definition literal (`name:` + `description:` + `parameters:`
  *    or `output:`) appears in exactly one installed bundle belongs to it;
- *  - everything else is `core` (host-provided or unresolved).
+ *  - `host` when the definition ships inside DSH itself, else `unknown`.
  *
  * The scan is cached for `SCAN_TTL_MS` because it reads every installed bundle.
  */
 
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import { homedir } from 'node:os'
-import { basename, join } from 'node:path'
+import { basename, dirname, join } from 'node:path'
 
 const SCAN_TTL_MS = 10 * 60 * 1000
 const MAX_FILE_BYTES = 2 * 1024 * 1024
@@ -93,6 +93,20 @@ function collectFiles(dir, out, depth = 0) {
  * Tool names declared by one bundle: a `name:` literal followed by a
  * description, a parameters/inputSchema field and an execution surface.
  */
+/** Tool names declared inside one source text. */
+function extractToolNames(text) {
+  const found = new Set()
+  if (!text.includes('description')) return found
+  for (const match of text.matchAll(/name\s*:\s*['"]([a-z][a-z0-9_.-]{2,})['"]\s*,/g)) {
+    const start = match.index
+    if (!/description\s*:/.test(text.slice(start, start + 500))) continue
+    if (!/(?:parameters|inputSchema|schema)\s*:/.test(text.slice(start, start + 1300))) continue
+    if (!/(?:async\s+)?execute\s*\(|execute\s*:|output\s*:/.test(text.slice(start, start + 7000))) continue
+    found.add(match[1])
+  }
+  return found
+}
+
 function scanBundle(dir) {
   const files = []
   collectFiles(dir, files)
@@ -107,14 +121,7 @@ function scanBundle(dir) {
       continue
     }
     budget -= text.length
-    if (!text.includes('description')) continue
-    for (const match of text.matchAll(/name\s*:\s*['"]([a-z][a-z0-9_.-]{2,})['"]\s*,/g)) {
-      const start = match.index
-      if (!/description\s*:/.test(text.slice(start, start + 500))) continue
-      if (!/(?:parameters|inputSchema|schema)\s*:/.test(text.slice(start, start + 1300))) continue
-      if (!/(?:async\s+)?execute\s*\(|execute\s*:|output\s*:/.test(text.slice(start, start + 7000))) continue
-      if (!found.has(match[1])) found.set(match[1], basename(file))
-    }
+    for (const name of extractToolNames(text)) if (!found.has(name)) found.set(name, basename(file))
   }
   return found
 }
@@ -157,32 +164,267 @@ export function mcpServerOf(toolName) {
   return match ? match[1] : null
 }
 
-/** Owner label for one tool name: bundle name, `mcp:<server>`, or `core`. */
+/** Owner label for one tool name: bundle name, `mcp:<server>`, host or unknown. */
 export function ownerOf(toolName, attribution) {
   const server = mcpServerOf(toolName)
   if (server) return 'mcp:' + server
   const entry = attribution && attribution.tools.get(toolName)
-  return entry ? entry.bundle : 'core'
+  return entry ? entry.bundle : 'unknown'
 }
 
+/** Candidate locations of the host bundle inside an installed DSH. */
+function asarPath() {
+  const override = process.env.DSH_TOOL_TELEMETRY_ASAR
+  if (override) return override
+  const candidates = []
+  if (process.resourcesPath) candidates.push(join(process.resourcesPath, 'app.asar'))
+  candidates.push(join(dirname(process.execPath), 'resources', 'app.asar'))
+  for (const candidate of candidates) {
+    try {
+      if (existsSync(candidate)) return candidate
+    } catch {
+      // keep looking
+    }
+  }
+  return null
+}
+
+function walkAsar(node, prefix, out) {
+  for (const [name, entry] of Object.entries((node && node.files) || {})) {
+    const path = prefix + '/' + name
+    if (entry && entry.files) walkAsar(entry, path, out)
+    else if (entry && Number.isFinite(Number(entry.size))) out.push({ path, size: Number(entry.size), offset: Number(entry.offset) })
+  }
+}
+
+function bundleDefinesSnippet(profileDir, bundles, snippet) {
+  for (const bundle of bundles) {
+    const dir = join(profileDir, 'node_modules', bundle)
+    if (!existsSync(dir)) continue
+    const files = []
+    collectFiles(dir, files)
+    for (const file of files) {
+      let text
+      try {
+        text = readFileSync(file, 'utf8')
+      } catch {
+        continue
+      }
+      if (text.includes(snippet)) return bundle
+    }
+  }
+  return null
+}
+
+async function readAsarBuffer(path) {
+  try {
+    // Electron patches node:fs so the .asar path resolves as a virtual folder;
+    // original-fs reads the archive file itself.
+    const original = await import('original-fs')
+    if (original && typeof original.readFileSync === 'function') return original.readFileSync(path)
+  } catch {
+    // Not running inside Electron: fall back to the regular fs.
+  }
+  return readFileSync(path)
+}
+
+const HOST_LIB_FILE = /^\/dsh\/node_modules\/@deepseek-ai\/[^/]+\/(?:lib|dist)\//
+const HOST_TOOL_PACKAGE = /^\/dsh\/node_modules\/@deepseek-ai\/dsh-[^/]*(?:tool|ptc|registry|runner)[^/]*\/(?:lib|dist)\//i
+const SCRIPT_FILE = /\.(?:mjs|cjs|js)$/i
+
+function listAsarFiles(header) {
+  const files = []
+  walkAsar(header, '', files)
+  return files
+}
+
+/** Opens app.asar once per resolution pass; null when unavailable. */
+async function openAsar() {
+  const path = asarPath()
+  if (!path) return null
+  try {
+    const buf = await readAsarBuffer(path)
+    const jsonLength = buf.readUInt32LE(12)
+    const header = JSON.parse(buf.slice(16, 16 + jsonLength).toString('utf8'))
+    return { buf, files: listAsarFiles(header), dataStart: 8 + buf.readUInt32LE(4) }
+  } catch {
+    return null
+  }
+}
+
+let hostNames = null
+
+/** Tool names declared by host bundles inside app.asar (cached per process). */
+async function hostToolNames(archive) {
+  if (hostNames) return hostNames
+  const found = new Set()
+  const source = archive || (await openAsar())
+  if (source) {
+    let budget = 80 * 1024 * 1024
+    for (const file of source.files) {
+      if (budget <= 0) break
+      if (!HOST_LIB_FILE.test(file.path)) continue
+      if (!SCRIPT_FILE.test(file.path) || file.size <= 0 || file.size > 1.5 * 1024 * 1024) continue
+      budget -= file.size
+      const text = source.buf.slice(source.dataStart + file.offset, source.dataStart + file.offset + file.size).toString('utf8')
+      for (const name of extractToolNames(text)) found.add(name)
+    }
+  }
+  hostNames = found
+  return found
+}
+
+/** Which description fingerprints ship inside the host bundle. */
+async function hostSnippetSet(archive, snippets) {
+  const found = new Set()
+  if (!archive || !snippets.length) return found
+  const needles = snippets.map((snippet) => [snippet, Buffer.from(snippet, 'utf8')])
+  for (const file of archive.files) {
+    if (!SCRIPT_FILE.test(file.path) || file.size <= 0 || file.size > 1.5 * 1024 * 1024) continue
+    const text = archive.buf.slice(archive.dataStart + file.offset, archive.dataStart + file.offset + file.size).toString('utf8')
+    for (const [snippet, needle] of needles) if (text.includes(needle)) found.add(snippet)
+  }
+  return found
+}
+
+/** Computed tool names (e.g. run_code) surface as quoted literals in host tool packages. */
+async function hostQuotedSet(archive, names) {
+  const found = new Set()
+  if (!archive || !names.length) return found
+  const patterns = names.map((name) => [name, new RegExp('["\']' + name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '["\']')])
+  for (const file of archive.files) {
+    if (!HOST_TOOL_PACKAGE.test(file.path) || !SCRIPT_FILE.test(file.path)) continue
+    if (file.size <= 0 || file.size > 2 * 1024 * 1024) continue
+    const text = archive.buf.slice(archive.dataStart + file.offset, archive.dataStart + file.offset + file.size).toString('utf8')
+    for (const [name, pattern] of patterns) if (pattern.test(text)) found.add(name)
+  }
+  return found
+}
+
+function liveDefinition(ctx, exec, name) {
+  try {
+    if (!ctx || !ctx.tools) return null
+    if (typeof ctx.tools.get === 'function') {
+      const definition = ctx.tools.get(name)
+      if (definition) return definition
+    }
+    if (typeof ctx.tools.getAll === 'function') {
+      const list = exec && exec.agent ? ctx.tools.getAll(exec.agent) : ctx.tools.getAll()
+      if (list && typeof list.then !== 'function' && typeof list[Symbol.iterator] === 'function') {
+        for (const definition of list) if (definition && definition.name === name) return definition
+      }
+    }
+  } catch {
+    // Definition lookup is best effort.
+  }
+  return null
+}
+
+const dynamicOwners = new Map()
+
 /**
- * Fold per-tool rows into per-owner rows.
- * @param {Array<{name: string, calls: number, errors: number, resultChars: number, argsChars: number}>} tools
- * @param {{tools: Map<string, object>, bundles: number, scanned: number}} attribution
+ * Resolve an owner for every observed tool name.
+ * Fast paths (MCP prefix, static bundle declaration) come first; names that
+ * stay unresolved are matched against their live definition text so tools
+ * registered dynamically (constant names, composed descriptions) still land on
+ * the right bundle, or on `host` when the text ships inside DSH.
+ *
+ * @param {object} ctx Cordis context (uses ctx.tools.get / getAll)
+ * @param {object} exec tool execution context (agent gives the tool scope)
+ * @param {string[]} names observed tool names
+ * @param {{tools: Map<string, object>}} attribution
+ * @returns {Promise<Map<string, string>>} name → owner label
  */
-export function attributeRows(tools, attribution) {
+export async function resolveOwners(ctx, exec, names, attribution, { fresh = false } = {}) {
+  if (fresh) {
+    dynamicOwners.clear()
+    hostNames = null
+  }
   const owners = new Map()
+  const pending = []
+  for (const name of names) {
+    const server = mcpServerOf(name)
+    if (server) {
+      owners.set(name, 'mcp:' + server)
+      continue
+    }
+    const entry = attribution && attribution.tools ? attribution.tools.get(name) : null
+    if (entry && !entry.ambiguous) {
+      owners.set(name, entry.bundle)
+      continue
+    }
+    pending.push(name)
+  }
+  if (!pending.length) return owners
+  const profileDir = process.env.DSH_TOOL_TELEMETRY_NO_DYNAMIC === '1' ? null : findProfileDir()
+  const bundles = profileDir ? readBundles(profileDir) : []
+  const snippets = new Map()
+  const rest = []
+  for (const name of pending) {
+    if (dynamicOwners.has(name)) {
+      owners.set(name, dynamicOwners.get(name))
+      continue
+    }
+    const definition = liveDefinition(ctx, exec, name)
+    const flat = definition && typeof definition.description === 'string' ? definition.description.replace(/\s+/g, ' ').trim() : ''
+    const snippet = flat.length >= 24 ? flat.slice(0, 48) : null
+    if (snippet) snippets.set(name, snippet)
+    const bundle = snippet && profileDir ? bundleDefinesSnippet(profileDir, bundles, snippet) : null
+    if (bundle) {
+      owners.set(name, bundle)
+      dynamicOwners.set(name, bundle)
+      continue
+    }
+    rest.push(name)
+  }
+  if (!rest.length) return owners
+  const archive = await openAsar()
+  const hostSnippets = await hostSnippetSet(archive, [...new Set(snippets.values())])
+  const remaining = []
+  for (const name of rest) {
+    const snippet = snippets.get(name)
+    if (snippet && hostSnippets.has(snippet)) {
+      owners.set(name, 'host')
+      dynamicOwners.set(name, 'host')
+      continue
+    }
+    remaining.push(name)
+  }
+  if (!remaining.length) return owners
+  const known = await hostToolNames(archive)
+  const unresolved = []
+  for (const name of remaining) {
+    if (known.has(name)) {
+      owners.set(name, 'host')
+      dynamicOwners.set(name, 'host')
+    } else {
+      unresolved.push(name)
+    }
+  }
+  if (unresolved.length) {
+    const quoted = await hostQuotedSet(archive, unresolved)
+    for (const name of unresolved) {
+      const owner = quoted.has(name) ? 'host' : 'unknown'
+      owners.set(name, owner)
+      dynamicOwners.set(name, owner)
+    }
+  }
+  return owners
+}
+
+export function attributeRows(tools, owners) {
+  const grouped = new Map()
   for (const tool of tools) {
-    const owner = ownerOf(tool.name, attribution)
-    const row = owners.get(owner) ?? { owner, calls: 0, errors: 0, out: 0, args: 0, tools: [] }
+    const owner = owners.get(tool.name) ?? 'unknown'
+    const row = grouped.get(owner) ?? { owner, calls: 0, errors: 0, out: 0, args: 0, tools: [] }
     row.calls += tool.calls ?? 0
     row.errors += tool.errors ?? 0
     row.out += tool.totalChars ?? tool.resultChars ?? 0
     row.args += tool.argsChars ?? 0
     row.tools.push(tool.name)
-    owners.set(owner, row)
+    grouped.set(owner, row)
   }
-  const rows = [...owners.values()].sort((a, b) => b.out - a.out || b.calls - a.calls)
+  const rows = [...grouped.values()].sort((a, b) => b.out - a.out || b.calls - a.calls)
   const totalOut = rows.reduce((sum, row) => sum + row.out, 0)
   const totalCalls = rows.reduce((sum, row) => sum + row.calls, 0)
   for (const row of rows) {

@@ -295,7 +295,7 @@ export function renderAttribution(value, meta = {}, options = {}) {
     blocks.push('mapping (tool → declared by)\n' + lines.join('\n'))
   }
   blocks.push(
-    'note: owner is inferred, not recorded. mcp__<server>__* tools belong to that server; other tools to the single installed bundle that declares them in its source; host-provided or ambiguous tools show as core. pass map:true to inspect the mapping.',
+    'note: owner is inferred, not recorded. mcp__<server>__* tools belong to that server; other tools go to the installed bundle that declares them (statically or by matching the live description), then to host when the definition ships inside DSH, and unknown otherwise. pass map:true to inspect the mapping.',
   )
   return blocks.filter(Boolean).join('\n\n')
 }
