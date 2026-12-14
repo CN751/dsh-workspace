@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ETF 动量轮动（目标三原型）</title>
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #f1f5f9; color: #0f172a;
+        font: 15px/1.65 "Segoe UI", "Microsoft YaHei", Arial, sans-serif; }
+  main { max-width: 1060px; margin: 0 auto; padding: 36px 22px 64px; }
+  h1 { font-size: 30px; margin: 0 0 6px; letter-spacing: .5px; }
+  .sub { color: #475569; margin: 0 0 10px; }
+  .meta { color: #64748b; font-size: 12.5px; margin: 0 0 26px; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+           gap: 12px; margin-bottom: 28px; }
+  .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px;
+           padding: 14px 16px; box-shadow: 0 1px 2px rgba(15,23,42,.04); }
+  .card-label { font-size: 12px; color: #64748b; }
+  .card-value { font-size: 22px; font-weight: 700; margin: 2px 0; }
+  .card-hint { font-size: 11.5px; color: #94a3b8; }
+  section { background: #fff; border: 1px solid #e2e8f0; border-radius: 14px;
+            padding: 20px 22px; margin-bottom: 20px; }
+  section h2 { font-size: 17px; margin: 0 0 12px; }
+  .fig svg { width: 100%; height: auto; display: block; }
+  .caption { color: #64748b; font-size: 12.5px; margin: 10px 0 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  th, td { padding: 8px 10px; border-bottom: 1px solid #eef2f7; text-align: right; }
+  th:first-child, td:first-child { text-align: left; }
+  th { color: #475569; font-weight: 600; background: #f8fafc; }
+  tr:last-child td { border-bottom: 0; }
+  .tnote { color: #94a3b8; font-size: 12px; margin: 8px 0 0; }
+  .warn { background: #fffbeb; border: 1px solid #fde68a; border-radius: 14px;
+          padding: 18px 22px; }
+  .warn h2 { font-size: 16px; margin: 0 0 8px; color: #92400e; }
+  .warn li { color: #78350f; font-size: 13.5px; margin: 4px 0; }
+</style>
+</head>
+<body>
+<main>
+  <h1>ETF 动量轮动（目标三原型）</h1>
+  <p class="sub">低换手 · 趋势过滤 · 国债兜底 · 月度调仓</p>
+  <p class="meta">资产池：5 只 ETF · 调仓：月度 · 成本：5bp/边 · 数据：新浪日线，2019-02 起</p>
+  <div class="cards"><div class="card"><div class="card-label">轮动年化</div><div class="card-value">+15.63%</div><div class="card-hint">Sharpe 0.96</div></div><div class="card"><div class="card-label">轮动最大回撤</div><div class="card-value">-20.8%</div><div class="card-hint">年化波动 16.6%</div></div><div class="card"><div class="card-label">300ETF 年化</div><div class="card-value">+1.55%</div><div class="card-hint">最大回撤 -39.8%</div></div><div class="card"><div class="card-label">五资产等权年化</div><div class="card-value">+5.53%</div><div class="card-hint">Sharpe 0.42</div></div><div class="card"><div class="card-label">回测月数</div><div class="card-value">81</div><div class="card-hint">2020-04-30 起</div></div><div class="card"><div class="card-label">当前持仓</div><div class="card-value">国债ETF</div><div class="card-hint">截至 2026-12-14</div></div></div>
+  <section><h2>净值对比</h2><div class="fig"><svg xmlns="http://www.w3.org/2000/svg" width="980" height="380" viewBox="0 0 980 380" font-family="Segoe UI, Microsoft YaHei, Arial, sans-serif">
+<rect width="980" height="380" fill="#ffffff"/>
+<text x="26" y="34" font-size="19" font-weight="700" fill="#0f172a">ETF 轮动 vs 基准（月度）</text>
+<text x="26" y="56" font-size="12" fill="#64748b">2020-04 至 2026-12，单边 5bp</text>
+<text x="26" y="98" font-size="11" fill="#64748b">净值</text>
+<line x1="88" y1="301.6" x2="954" y2="301.6" stroke="#e2e8f0" stroke-width="1"/>
+<text x="78" y="305.6" font-size="11" fill="#64748b" text-anchor="end">1.00</text>
+<line x1="88" y1="225.1" x2="954" y2="225.1" stroke="#e2e8f0" stroke-width="1"/>
+<text x="78" y="229.1" font-size="11" fill="#64748b" text-anchor="end">2.00</text>
+<line x1="88" y1="148.7" x2="954" y2="148.7" stroke="#e2e8f0" stroke-width="1"/>
+<text x="78" y="152.7" font-size="11" fill="#64748b" text-anchor="end">3.00</text>
+<polyline points="88.0,295.8 98.8,294.2 109.7,286.3 120.5,275.9 131.3,276.6 142.1,283.0 152.9,282.1 163.8,280.8 174.6,274.1 185.4,270.6 196.2,274.6 207.1,280.1 217.9,273.4 228.7,267.6 239.5,265.4 250.4,270.2 261.2,270.1 272.0,270.5 282.9,269.3 293.7,265.2 304.5,267.2 315.3,280.0 326.1,280.5 337.0,279.4 347.8,276.6 358.6,278.2 369.4,279.8 380.3,281.5 391.1,281.3 401.9,281.9 412.8,281.4 423.6,277.9 434.4,276.9 445.2,274.8 456.1,276.1 466.9,269.4 477.7,269.0 488.5,267.3 499.3,267.7 510.2,266.1 521.0,264.0 531.8,265.4 542.7,260.8 553.5,261.6 564.3,260.1 575.1,259.9 586.0,260.1 596.8,247.9 607.6,243.9 618.4,242.4 629.2,243.6 640.1,240.0 650.9,237.9 661.7,233.2 672.6,231.8 683.4,232.0 694.2,234.5 705.0,233.3 715.9,227.0 726.7,222.6 737.5,222.9 748.3,222.1 759.1,222.3 770.0,215.8 780.8,194.4 791.6,178.4 802.4,181.1 813.3,182.2 824.1,174.8 834.9,151.4 845.8,153.3 856.6,170.0 867.4,153.7 878.2,142.6 889.1,123.0 899.9,175.6 910.7,175.6 921.5,176.2 932.4,175.6 943.2,175.1 954.0,174.3" fill="none" stroke="#1f4e8c" stroke-width="2.0" stroke-linejoin="round"/>
+<polyline points="88.0,296.7 98.8,297.5 109.7,291.0 120.5,279.1 131.3,276.5 142.1,281.3 152.9,279.0 163.8,273.2 174.6,267.9 185.4,266.6 196.2,267.0 207.1,272.9 217.9,271.2 228.7,266.8 239.5,268.6 250.4,276.6 261.2,276.4 272.0,275.3 282.9,274.3 293.7,275.8 304.5,273.7 315.3,283.2 326.1,282.8 337.0,290.2 347.8,294.4 358.6,292.9 369.4,284.2 380.3,290.2 391.1,291.8 401.9,297.5 412.8,303.8 423.6,296.6 434.4,296.0 445.2,291.4 456.1,293.3 466.9,293.7 477.7,294.2 488.5,298.9 499.3,297.2 510.2,293.0 521.0,298.1 531.8,299.7 542.7,302.2 553.5,303.9 564.3,305.2 575.1,311.0 586.0,305.1 596.8,304.6 607.6,303.1 618.4,303.5 629.2,305.4 640.1,305.0 650.9,307.4 661.7,289.9 672.6,295.3 683.4,294.7 694.2,294.3 705.0,296.7 715.9,294.9 726.7,295.1 737.5,297.5 748.3,295.6 759.1,295.1 770.0,291.5 780.8,282.2 791.6,279.3 802.4,279.0 813.3,281.5 824.1,279.0 834.9,279.9 845.8,279.6 856.6,285.1 867.4,277.6 878.2,275.5 889.1,273.5 899.9,281.1 910.7,280.5 921.5,285.7 932.4,293.4 943.2,290.9 954.0,293.3" fill="none" stroke="#c0392b" stroke-width="2.0" stroke-linejoin="round"/>
+<polyline points="88.0,296.9 98.8,296.6 109.7,291.0 120.5,282.4 131.3,282.8 142.1,286.7 152.9,286.3 163.8,286.0 174.6,281.3 185.4,280.4 196.2,282.6 207.1,285.5 217.9,281.4 228.7,277.5 239.5,277.5 250.4,278.3 261.2,278.3 272.0,279.0 282.9,278.1 293.7,276.8 304.5,276.7 315.3,283.3 326.1,281.7 337.0,285.9 347.8,290.6 358.6,288.5 369.4,282.5 380.3,285.3 391.1,288.9 401.9,293.2 412.8,294.2 423.6,290.6 434.4,290.9 445.2,286.6 456.1,288.1 466.9,287.2 477.7,288.0 488.5,290.1 499.3,289.4 510.2,287.8 521.0,290.5 531.8,292.2 542.7,292.8 553.5,293.6 564.3,294.2 575.1,300.5 586.0,294.7 596.8,292.9 607.6,291.0 618.4,291.9 629.2,294.6 640.1,294.0 650.9,296.2 661.7,280.0 672.6,280.7 683.4,280.6 694.2,281.4 705.0,282.5 715.9,279.5 726.7,278.5 737.5,279.8 748.3,278.9 759.1,276.3 770.0,272.6 780.8,261.9 791.6,254.7 802.4,253.8 813.3,255.7 824.1,251.8 834.9,243.3 845.8,242.6 856.6,251.5 867.4,242.9 878.2,240.3 889.1,238.3 899.9,251.7 910.7,247.2 921.5,254.0 932.4,267.0 943.2,266.0 954.0,268.1" fill="none" stroke="#8e44ad" stroke-width="2.0" stroke-linejoin="round"/>
+<text x="88.0" y="346" font-size="11" fill="#64748b" text-anchor="middle">2020-04</text>
+<text x="207.1" y="346" font-size="11" fill="#64748b" text-anchor="middle">2021-03</text>
+<text x="337.0" y="346" font-size="11" fill="#64748b" text-anchor="middle">2022-03</text>
+<text x="456.1" y="346" font-size="11" fill="#64748b" text-anchor="middle">2023-02</text>
+<text x="586.0" y="346" font-size="11" fill="#64748b" text-anchor="middle">2024-02</text>
+<text x="705.0" y="346" font-size="11" fill="#64748b" text-anchor="middle">2025-01</text>
+<text x="834.9" y="346" font-size="11" fill="#64748b" text-anchor="middle">2026-01</text>
+<text x="954.0" y="346" font-size="11" fill="#64748b" text-anchor="middle">2026-12</text>
+<line x1="88" y1="80" x2="106" y2="80" stroke="#1f4e8c" stroke-width="3"/>
+<text x="112" y="84" font-size="12" fill="#0f172a">ETF 动量轮动</text>
+<line x1="226" y1="80" x2="244" y2="80" stroke="#c0392b" stroke-width="3"/>
+<text x="250" y="84" font-size="12" fill="#0f172a">沪深300ETF</text>
+<line x1="364" y1="80" x2="382" y2="80" stroke="#8e44ad" stroke-width="3"/>
+<text x="388" y="84" font-size="12" fill="#0f172a">五资产等权</text>
+<text x="26" y="366" font-size="10.5" fill="#64748b">月度调仓；未考虑涨跌停、溢价折价与税费。</text>
+</svg></div><p class="caption">动量轮动叠加国债避险，目标是降低回撤与换手，而不是追逐高收益。</p></section><section><h2>回撤对比</h2><div class="fig"><svg xmlns="http://www.w3.org/2000/svg" width="980" height="320" viewBox="0 0 980 320" font-family="Segoe UI, Microsoft YaHei, Arial, sans-serif">
+<rect width="980" height="320" fill="#ffffff"/>
+<text x="26" y="34" font-size="19" font-weight="700" fill="#0f172a">回撤对比</text>
+<text x="26" y="56" font-size="12" fill="#64748b">轮动最大回撤 -20.8%；300ETF -39.8%</text>
+<text x="26" y="98" font-size="11" fill="#64748b">回撤</text>
+<line x1="88" y1="255.9" x2="954" y2="255.9" stroke="#e2e8f0" stroke-width="1"/>
+<text x="78" y="259.9" font-size="11" fill="#64748b" text-anchor="end">-40%</text>
+<line x1="88" y1="187.4" x2="954" y2="187.4" stroke="#e2e8f0" stroke-width="1"/>
+<text x="78" y="191.4" font-size="11" fill="#64748b" text-anchor="end">-20%</text>
+<line x1="88" y1="118.9" x2="954" y2="118.9" stroke="#e2e8f0" stroke-width="1"/>
+<text x="78" y="122.9" font-size="11" fill="#64748b" text-anchor="end">0%</text>
+<polyline points="88.0,118.9 98.8,118.9 109.7,118.9 120.5,118.9 131.3,121.1 142.1,142.6 152.9,139.6 163.8,135.3 174.6,118.9 185.4,118.9 196.2,131.7 207.1,149.0 217.9,127.6 228.7,118.9 239.5,118.9 250.4,133.7 261.2,133.1 272.0,134.4 282.9,130.7 293.7,118.9 304.5,125.0 315.3,163.7 326.1,165.1 337.0,161.8 347.8,153.2 358.6,158.3 369.4,162.9 380.3,168.3 391.1,167.6 401.9,169.6 412.8,168.0 423.6,157.4 434.4,154.2 445.2,147.8 456.1,152.0 466.9,131.5 477.7,130.2 488.5,125.0 499.3,126.2 510.2,121.6 521.0,118.9 531.8,123.3 542.7,118.9 553.5,121.2 564.3,118.9 575.1,118.9 586.0,119.3 596.8,118.9 607.6,118.9 618.4,118.9 629.2,121.8 640.1,118.9 650.9,118.9 661.7,118.9 672.6,118.9 683.4,119.3 694.2,125.2 705.0,122.5 715.9,118.9 726.7,118.9 737.5,119.6 748.3,118.9 759.1,119.2 770.0,118.9 780.8,118.9 791.6,118.9 802.4,123.5 813.3,125.4 824.1,118.9 834.9,118.9 845.8,121.8 856.6,147.1 867.4,122.4 878.2,118.9 889.1,118.9 899.9,189.6 910.7,189.6 921.5,190.3 932.4,189.5 943.2,188.9 954.0,187.8" fill="none" stroke="#1f4e8c" stroke-width="2.0" stroke-linejoin="round"/>
+<polyline points="88.0,118.9 98.8,122.6 109.7,118.9 120.5,118.9 131.3,118.9 142.1,134.9 152.9,127.1 163.8,118.9 174.6,118.9 185.4,118.9 196.2,120.1 207.1,138.0 217.9,133.0 228.7,119.5 239.5,124.8 250.4,149.4 261.2,148.9 272.0,145.4 282.9,142.4 293.7,146.9 304.5,140.7 315.3,169.8 326.1,168.7 337.0,191.3 347.8,204.3 358.6,199.6 369.4,172.7 380.3,191.2 391.1,196.2 401.9,213.7 412.8,233.1 423.6,211.0 434.4,209.2 445.2,195.1 456.1,200.7 466.9,202.1 477.7,203.7 488.5,217.9 499.3,212.8 510.2,199.9 521.0,215.6 531.8,220.4 542.7,228.1 553.5,233.3 564.3,237.4 575.1,255.1 586.0,237.1 596.8,235.6 607.6,231.0 618.4,232.0 629.2,238.1 640.1,236.8 650.9,244.2 661.7,190.3 672.6,207.1 683.4,205.2 694.2,203.8 705.0,211.2 715.9,205.6 726.7,206.3 737.5,213.8 748.3,207.9 759.1,206.4 770.0,195.3 780.8,166.8 791.6,157.8 802.4,156.8 813.3,164.6 824.1,157.0 834.9,159.7 845.8,158.8 856.6,175.6 867.4,152.5 878.2,146.1 889.1,140.0 899.9,163.4 910.7,161.4 921.5,177.6 932.4,201.1 943.2,193.5 954.0,200.8" fill="none" stroke="#c0392b" stroke-width="2.0" stroke-linejoin="round"/>
+<text x="88.0" y="286" font-size="11" fill="#64748b" text-anchor="middle">2020-04</text>
+<text x="207.1" y="286" font-size="11" fill="#64748b" text-anchor="middle">2021-03</text>
+<text x="337.0" y="286" font-size="11" fill="#64748b" text-anchor="middle">2022-03</text>
+<text x="456.1" y="286" font-size="11" fill="#64748b" text-anchor="middle">2023-02</text>
+<text x="586.0" y="286" font-size="11" fill="#64748b" text-anchor="middle">2024-02</text>
+<text x="705.0" y="286" font-size="11" fill="#64748b" text-anchor="middle">2025-01</text>
+<text x="834.9" y="286" font-size="11" fill="#64748b" text-anchor="middle">2026-01</text>
+<text x="954.0" y="286" font-size="11" fill="#64748b" text-anchor="middle">2026-12</text>
+<line x1="88" y1="80" x2="106" y2="80" stroke="#1f4e8c" stroke-width="3"/>
+<text x="112" y="84" font-size="12" fill="#0f172a">ETF 轮动</text>
+<line x1="200" y1="80" x2="218" y2="80" stroke="#c0392b" stroke-width="3"/>
+<text x="224" y="84" font-size="12" fill="#0f172a">沪深300ETF</text>
+<text x="26" y="306" font-size="10.5" fill="#64748b">回撤是路径风险。</text>
+</svg></div><p class="caption">轮动在多数回撤区间更浅；但仍有相位滞后与假突破风险。</p></section>
+  <section><h2>性能对比</h2><table><thead><tr><th>组合</th><th>年化收益</th><th>年化波动</th><th>Sharpe</th><th>最大回撤</th><th>月胜率</th></tr></thead><tbody><tr><td>ETF 轮动</td><td>+15.63%</td><td>16.6%</td><td>0.96</td><td>-20.8%</td><td>64%</td></tr><tr><td>沪深300ETF 买入持有</td><td>+1.55%</td><td>19.0%</td><td>0.17</td><td>-39.8%</td><td>53%</td></tr><tr><td>五资产等权</td><td>+5.53%</td><td>15.5%</td><td>0.42</td><td>-23.4%</td><td>53%</td></tr></tbody></table><p class="tnote">月度复利；轮动成本按换手 5bp/边；不含税费与冲击。</p></section><section><h2>最新持仓（下一月）</h2><table><thead><tr><th>标的</th><th>权重</th></tr></thead><tbody><tr><td>国债ETF</td><td>100%</td></tr></tbody></table><p class="tnote">信号日 2026-12-14，月度调仓。</p></section>
+  <section class="warn"><h2>边界与风险提示</h2><ul><li>数据：新浪财经 ETF 日线（未复权，2019-02 起；纳指ETF 因 QDII 溢价/未复权瑕疵未纳入）；回测在 2019-2026 单一区间，存在样本内选择风险。</li><li>参数（12 个月动量、前 2 名、200 日均线过滤、国债兜底）是常见设定；同一区间内 top-1 表现更好（年化约 23%、Sharpe 约 1.0）但集中度更高，选 top-2 是出于分散而非最优。存在样本内选择偏差，不代表未来收益。</li><li>这是目标三「低换手可落地方案」的原型：先模拟盘 3-6 个月，再小资金验证，详见 docs/real_trading_plan.md。</li></ul></section>
+</main>
+<a class="ql-back" href="index.html" title="返回 quant-lab 首页">← quant-lab 首页</a><style>.ql-back{position:fixed;right:16px;bottom:16px;z-index:2147483647;font:600 12.5px/1 system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;padding:10px 14px;border-radius:999px;background:#0f172a;color:#fff;text-decoration:none;box-shadow:0 6px 20px rgba(15,23,42,.28);opacity:.92}.ql-back:hover{background:#2f5bea;opacity:1}</style></body>
+</html>
